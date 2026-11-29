@@ -1,0 +1,131 @@
+.preview-login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f5f7fa;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.preview-login-card {
+    width: 100%;
+    max-width: 420px;
+    background-color: white;
+    padding: 36px;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+    box-sizing: border-box;
+}
+
+.preview-login-label {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.preview-login-card h1 {
+    color: #1e293b;
+    font-size: 30px;
+    margin: 16px 0 8px;
+}
+
+.preview-login-card p {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.preview-login-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.preview-login-card label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.preview-login-card input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1e293b;
+    background-color: white;
+    box-sizing: border-box;
+    outline: none;
+    margin-bottom: 8px;
+}
+
+.preview-login-card input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.preview-login-card button,
+.preview-auth-header button {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 13px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.preview-login-card button:hover,
+.preview-auth-header button:hover {
+    background-color: #1d4ed8;
+}
+
+.preview-login-card button:disabled {
+    background-color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.preview-login-card small {
+    display: block;
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 24px;
+}
+
+.preview-login-card .preview-login-error {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 0;
+}
+
+.preview-auth-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    background-color: white;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 16px 5%;
+}
+
+.preview-auth-header strong {
+    display: block;
+    color: #1e293b;
+    font-size: 15px;
+}
+
+.preview-auth-header span {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 4px;
+}

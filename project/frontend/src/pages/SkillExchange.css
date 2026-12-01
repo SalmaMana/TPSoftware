@@ -707,3 +707,536 @@
         flex: 1;
     }
 }
+/* Conversation inbox */
+
+.exchange-inbox {
+    max-width: 1200px;
+    margin: 0 auto 40px;
+    padding: 24px;
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.exchange-inbox-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.exchange-inbox-header h3 {
+    color: #1e293b;
+    font-size: 21px;
+    margin: 0 0 6px;
+}
+
+.exchange-inbox-header p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+.exchange-inbox-count {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 9px;
+    border-radius: 16px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    box-sizing: border-box;
+}
+
+.exchange-inbox-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.exchange-inbox-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background-color: #ffffff;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.exchange-inbox-item:hover:not(:disabled) {
+    background-color: #f8fafc;
+    border-color: #93c5fd;
+    transform: translateY(-1px);
+}
+
+.exchange-inbox-item:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.exchange-inbox-avatar {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #dbeafe;
+    color: #2563eb;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.exchange-inbox-info {
+    min-width: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.exchange-inbox-info strong {
+    color: #1e293b;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.exchange-inbox-info span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.exchange-inbox-arrow {
+    color: #94a3b8;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.exchange-inbox-empty,
+.exchange-inbox-status {
+    margin: 0;
+    padding: 22px 16px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    background-color: #f8fafc;
+    color: #64748b;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+    .exchange-inbox {
+        padding: 18px;
+        margin-bottom: 30px;
+    }
+
+    .exchange-inbox-header h3 {
+        font-size: 19px;
+    }
+
+    .exchange-inbox-item {
+        padding: 12px;
+    }
+}
+
+
+/* Post card refinements: clearer hierarchy, spacing, and feedback. */
+.exchange-card {
+    gap: 14px;
+    min-width: 0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+}
+.exchange-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.10);
+    border-color: #cbd5e1;
+}
+.exchange-card-header {
+    justify-content: flex-start;
+    align-items: center;
+}
+.exchange-type {
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+.exchange-category {
+    background: #f1f5f9;
+    padding: 5px 10px;
+    border-radius: 999px;
+}
+.exchange-post-age {
+    display: block;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: -8px;
+}
+.exchange-card h3 {
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.exchange-card p {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+@media (max-width: 900px) {
+    .exchange-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .exchange-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .exchange-card { padding: 20px; }
+}
+
+
+/* Post card refinements */
+.exchange-card {
+    min-width: 0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+}
+.exchange-card-header {
+    align-items: flex-start;
+}
+.exchange-category {
+    display: inline-flex;
+    align-items: center;
+    background: #f1f5f9;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-weight: 500;
+}
+.exchange-post-age {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: -8px;
+}
+.exchange-card h3 {
+    line-height: 1.35;
+}
+.exchange-card > p {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Create/edit form helper text and feedback */
+.exchange-field-hint {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: -8px;
+    margin-bottom: 6px;
+}
+.exchange-form input:focus,
+.exchange-form select:focus,
+.exchange-form textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.exchange-form-actions button {
+    transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+.exchange-form-actions button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+.exchange-form-actions button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+@media (max-width: 900px) {
+    .exchange-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .exchange-grid { grid-template-columns: minmax(0, 1fr); }
+    .exchange-card { padding: 20px; }
+}
+
+/* === VISUAL REDESIGN: student exchange cards and controls === */
+.exchange-section { background: linear-gradient(180deg,#f8fafc 0%,#eef4fb 100%); }
+.exchange-section h2 { font-size: clamp(28px,3vw,38px); letter-spacing:-.035em; font-weight:800; }
+.exchange-subtitle { max-width:680px; margin-left:auto; margin-right:auto; line-height:1.7; }
+.exchange-controls { max-width:1200px; margin:0 auto 36px; padding:22px; background:rgba(255,255,255,.82); border:1px solid #e2e8f0; border-radius:18px; box-shadow:0 8px 24px rgba(15,23,42,.045); }
+.exchange-search { max-width:760px; border-radius:14px; padding:15px 18px; }
+.exchange-filters { gap:9px; }
+.exchange-filter-btn { border-radius:12px; padding:10px 18px; }
+.exchange-create-btn { border-radius:12px; padding:14px 24px; box-shadow:0 5px 12px rgba(37,99,235,.18); }
+.exchange-grid { align-items:stretch; gap:22px; }
+.exchange-card { position:relative; border-radius:20px; border:1px solid #e5eaf1; padding:25px; gap:15px; box-shadow:0 5px 18px rgba(15,23,42,.045); transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }
+.exchange-card:hover { transform:translateY(-4px); box-shadow:0 16px 34px rgba(15,23,42,.11); border-color:#bfdbfe; }
+.exchange-card-header { gap:9px; flex-wrap:wrap; }
+.exchange-type { padding:7px 11px; border-radius:9px; font-size:11px; font-weight:800; letter-spacing:.08em; }
+.exchange-type.need { background:#fff1f2; color:#be123c; }
+.exchange-type.have { background:#ecfdf5; color:#047857; }
+.exchange-category { font-size:12px; font-weight:650; color:#475569; background:#f1f5f9; border:1px solid #e2e8f0; }
+.exchange-post-age { margin-top:-5px; }
+.exchange-card h3 { font-size:20px; font-weight:750; color:#172554; margin:2px 0; }
+.exchange-card > p { color:#475569; font-size:14px; line-height:1.75; margin:0; min-height:5.4em; }
+.exchange-author { font-size:12px; color:#64748b; border-top:1px solid #edf2f7; padding-top:12px; }
+.exchange-match-btn { border-radius:12px; font-weight:700; }
+.exchange-details-btn { border-radius:12px; font-weight:650; }
+.exchange-modal { border-radius:22px; box-shadow:0 24px 80px rgba(15,23,42,.22); }
+.exchange-modal-header h3 { font-weight:800; letter-spacing:-.02em; }
+.exchange-modal-subtitle { line-height:1.65; color:#64748b; }
+.exchange-form { gap:12px; }
+.exchange-form label { margin-top:8px; font-weight:700; color:#334155; }
+.exchange-form input,.exchange-form select,.exchange-form textarea { border-radius:12px; padding:13px 14px; background:#fbfdff; }
+.exchange-field-hint { margin-top:-4px; color:#64748b; }
+.exchange-form-actions button { border-radius:12px; padding:12px 18px; font-weight:700; }
+@media(max-width:600px){ .exchange-controls{padding:16px;border-radius:15px;} .exchange-card{padding:21px;} }
+
+
+/* Phase 1 card refinement: type clarity, description and author layout */
+.exchange-post-type-caption {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+.exchange-card-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    min-height: 5.4em;
+}
+.exchange-author {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+.exchange-author-avatar {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #e0e7ff;
+    color: #3730a3;
+    font-size: 12px;
+    font-weight: 800;
+}
+.exchange-author-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.exchange-card button:focus-visible,
+.exchange-filter-btn:focus-visible,
+.exchange-search:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .exchange-card, .exchange-card:hover, .exchange-card button { transition: none; }
+}
+
+/* Phase 1 refinement batch 2: consistent card action hierarchy */
+.exchange-card {
+    min-height: 430px;
+}
+.exchange-card-description {
+    flex: 1 0 auto;
+}
+.exchange-card > button {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+}
+.exchange-card .exchange-owner-actions {
+    width: 100%;
+    gap: 12px;
+}
+.exchange-card .exchange-owner-actions button {
+    min-height: 44px;
+}
+.exchange-card .exchange-details-btn {
+    background: #2563eb;
+    color: #fff;
+}
+.exchange-card .exchange-details-btn:hover {
+    background: #1d4ed8;
+}
+.exchange-card .exchange-match-btn {
+    text-align: center;
+}
+.exchange-card button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+@media (max-width: 600px) {
+    .exchange-card {
+        min-height: 0;
+    }
+}
+
+/* Phase 1 refinement batch 3: search feedback and no-results recovery */
+.exchange-results-count {
+    margin: 12px 0 0;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+.exchange-empty-state {
+    max-width: 620px;
+    margin: 28px auto;
+    padding: 28px 22px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+}
+.exchange-empty-state h3 {
+    margin: 0 0 8px;
+    color: #1e293b;
+    font-size: 18px;
+}
+.exchange-empty-state p {
+    margin: 0 0 18px;
+    color: #64748b;
+    line-height: 1.6;
+}
+.exchange-reset-filters-btn {
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 700;
+    cursor: pointer;
+}
+.exchange-reset-filters-btn:hover {
+    background: #dbeafe;
+}
+.exchange-reset-filters-btn:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline-offset: 2px;
+}
+
+/* Phase 1 refinement batch 4: broader search and a visible clear-search action */
+.exchange-clear-search-btn {
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    color: #334155;
+    font-weight: 600;
+    cursor: pointer;
+}
+.exchange-clear-search-btn:hover { background: #f1f5f9; }
+.exchange-clear-search-btn:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline-offset: 2px;
+}
+
+
+/* Phase 1 refinement batch 5: post sorting control */
+.exchange-sort-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 600;
+}
+.exchange-sort-control select {
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    color: #334155;
+    font: inherit;
+    cursor: pointer;
+}
+.exchange-sort-control select:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline-offset: 2px;
+}
+@media (max-width: 600px) {
+    .exchange-sort-control {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .exchange-sort-control select {
+        flex: 1;
+    }
+}
+
+/* Phase 1 refinement batch 6: clearer minimum-content guidance */
+.exchange-field-hint {
+    display: block;
+    margin: 5px 0 12px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.exchange-form [aria-invalid="true"] {
+    border-color: #dc2626;
+}
+.exchange-error[role="alert"] {
+    line-height: 1.5;
+}
+/* ==========================================
+   POST SORTING CONTROL - VISIBILITY FIX
+========================================== */
+
+.exchange-sort-control {
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    border: 1px solid #d0d7e2;
+    border-radius: 12px;
+    background: #ffffff;
+    width: fit-content;
+    margin: 8px 0;
+}
+
+.exchange-sort-control span {
+    font-weight: 600;
+    font-size: 14px;
+    color: #334155;
+}
+
+.exchange-sort-control select {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-width: 150px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.exchange-sort-control select:focus {
+    outline: 2px solid #6366f1;
+    outline-offset: 2px;
+}

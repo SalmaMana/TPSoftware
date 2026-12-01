@@ -11,11 +11,76 @@ import {
 
 import {
     createConversation,
+    getMyConversations,
     getMessages,
     sendMessage
 } from "../services/messageService";
 
 import "./SkillExchange.css";
+
+
+// Sort inbox conversations by the timestamp of their latest message.
+function sortConversationsByLatestMessage(conversations) {
+    const getLatestTime = (conversation) => {
+        const messages = conversation.messages || [];
+        const latest = messages.length ? messages[messages.length - 1] : null;
+        if (!latest) return 0;
+        const rawTime = latest.createdAt || latest.sentAt || latest.timestamp || latest.date;
+        const parsedTime = rawTime ? new Date(rawTime).getTime() : 0;
+        return Number.isFinite(parsedTime) ? parsedTime : 0;
+    };
+
+    return [...conversations].sort(
+        (a, b) => getLatestTime(b) - getLatestTime(a)
+    );
+}
+
+
+// Read the creation timestamp from the date fields supported by the API.
+// Numeric timestamps are accepted in either seconds or milliseconds.
+function getPostTimestamp(post) {
+    const possibleDateFields = [
+        post.createdAt,
+        post.postedAt,
+        post.createdDate,
+        post.creationDate,
+        post.date,
+        post.publicationDate,
+        post.timestamp
+    ];
+
+    for (const rawDate of possibleDateFields) {
+        if (rawDate === null || rawDate === undefined || rawDate === "") {
+            continue;
+        }
+
+        const timestamp = typeof rawDate === "number"
+            ? (rawDate < 1000000000000 ? rawDate * 1000 : rawDate)
+            : Date.parse(rawDate);
+
+        if (Number.isFinite(timestamp)) {
+            return timestamp;
+        }
+    }
+
+    return null;
+}
+
+// Display a post age when the backend provides a creation timestamp.
+function formatPostAge(post) {
+    const timestamp = getPostTimestamp(post);
+    if (timestamp === null) return null;
+    const date = new Date(timestamp);
+    const elapsed = Math.max(0, Date.now() - date.getTime());
+    const minutes = Math.floor(elapsed / 60000);
+    if (minutes < 1) return "Just now";
+    if (minutes < 60) return `${minutes} min ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours} hr${hours === 1 ? "" : "s"} ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 7) return `${days} day${days === 1 ? "" : "s"} ago`;
+    return date.toLocaleDateString();
+}
 
 // Available post categories.
 const categories = [
@@ -47,6 +112,7 @@ function SkillExchange({ token, currentUser }) {
     // Search and filtering states.
     const [selectedType, setSelectedType] = useState("ALL");
     const [searchQuery, setSearchQuery] = useState("");
+    const [postSortOrder, setPostSortOrder] = useState("newest");
 
     // Loading and API error states.
     const [loading, setLoading] = useState(true);
@@ -84,6 +150,10 @@ function SkillExchange({ token, currentUser }) {
     const [conversationError, setConversationError] =
         useState("");
 
+    // Dedicated inbox loading and error states.
+    const [inboxLoading, setInboxLoading] = useState(false);
+    const [inboxError, setInboxError] = useState("");
+
     // Information about the authenticated student.
     const currentStudent = {
         id: currentUser?.userId,
@@ -93,7 +163,8 @@ function SkillExchange({ token, currentUser }) {
     // Retrieve the currently active conversation.
     const activeConversation = conversations.find(
         (conversation) =>
-            conversation.conversationId === activeConversationId
+            String(conversation.conversationId) ===
+            String(activeConversationId)
     );
 
     // ==========================================
@@ -150,15 +221,105 @@ function SkillExchange({ token, currentUser }) {
 
     }, [token]);
 
-    // Reset conversation data when authentication changes.
+    // Retrieve the authenticated student's conversation inbox.
     useEffect(() => {
 
-        setConversations([]);
-        setActiveConversationId(null);
-        setConversationError("");
-        setConversationLoading(false);
+        let cancelled = false;
 
-    }, [token]);
+        async function loadConversations() {
+
+            setConversations([]);
+            setActiveConversationId(null);
+            setConversationError("");
+            setConversationLoading(false);
+            setInboxError("");
+
+            if (!token || currentUser?.userId == null) {
+                setInboxLoading(false);
+                return;
+            }
+
+            setInboxLoading(true);
+
+            try {
+
+                // Retrieve conversations belonging to the logged-in student.
+                const data = await getMyConversations(token);
+
+                // Retrieve the latest messages for inbox previews.
+                const formattedConversations = await Promise.all(
+                    data.map(async (conversation) => {
+
+                        // Identify the participant who is not the current student.
+                        const currentId = String(currentUser.userId);
+                        const participant1IsCurrent =
+                            String(conversation.participant1Id) === currentId;
+
+                        const otherStudentId = participant1IsCurrent
+                            ? conversation.participant2Id
+                            : conversation.participant1Id;
+
+                        const otherStudentName = participant1IsCurrent
+                            ? conversation.participant2Name
+                            : conversation.participant1Name;
+
+                        let messages = [];
+
+                        try {
+                            const fetchedMessages = await getMessages(
+                                conversation.conversationId,
+                                token
+                            );
+
+                            messages = Array.isArray(fetchedMessages)
+                                ? fetchedMessages
+                                : [];
+                        } catch (messageError) {
+                            // Keep the conversation visible even if its messages fail to load.
+                            console.error(
+                                "Could not load conversation messages:",
+                                messageError
+                            );
+                        }
+
+                        return {
+                            conversationId: conversation.conversationId,
+                            student: {
+                                id: otherStudentId,
+                                name: otherStudentName || "Student"
+                            },
+                            messages
+                        };
+                    })
+                );
+
+                if (!cancelled) {
+                    setConversations(sortConversationsByLatestMessage(formattedConversations));
+                }
+
+            } catch (err) {
+
+                if (!cancelled) {
+                    setInboxError(
+                        err.message || "Failed to retrieve your conversations."
+                    );
+                }
+
+            } finally {
+
+                if (!cancelled) {
+                    setInboxLoading(false);
+                }
+            }
+        }
+
+        loadConversations();
+
+        return () => {
+            cancelled = true;
+        };
+
+    }, [token, currentUser?.userId]);
 
     // ==========================================
     // OWNERSHIP, SEARCH AND FILTERING
@@ -186,9 +347,28 @@ function SkillExchange({ token, currentUser }) {
         const matchesSearch =
             (post.title || "").toLowerCase().includes(query) ||
             (post.description || "").toLowerCase().includes(query) ||
-            (post.category || "").toLowerCase().includes(query);
+            (post.category || "").toLowerCase().includes(query) ||
+            (post.authorName || "").toLowerCase().includes(query) ||
+            (post.postType || "").toLowerCase().includes(query) ||
+            (post.postType === "NEED" && "i need looking for help".includes(query)) ||
+            (post.postType === "HAVE" && "i have offering a skill".includes(query));
 
         return matchesType && matchesSearch;
+    });
+
+    // Sort filtered posts by their actual creation timestamp.
+    // Posts without a valid date are placed after dated posts.
+    const sortedPosts = [...filteredPosts].sort((a, b) => {
+        const aTime = getPostTimestamp(a);
+        const bTime = getPostTimestamp(b);
+
+        if (aTime === null && bTime === null) return 0;
+        if (aTime === null) return 1;
+        if (bTime === null) return -1;
+
+        return postSortOrder === "oldest"
+            ? aTime - bTime
+            : bTime - aTime;
     });
 
     // ==========================================
@@ -267,21 +447,29 @@ function SkillExchange({ token, currentUser }) {
             return;
         }
 
-        // Validate required fields.
-        if (
-            !formData.title.trim() ||
-            !formData.description.trim() ||
-            !formData.category.trim()
-        ) {
+        // Validate trimmed content so whitespace alone cannot be submitted.
+        const trimmedTitle = formData.title.trim();
+        const trimmedDescription = formData.description.trim();
 
+        if (!trimmedTitle || !trimmedDescription || !formData.category.trim()) {
             setError("Please complete all required fields.");
+            return;
+        }
+
+        if (trimmedTitle.length < 5) {
+            setError("Your title must contain at least 5 characters.");
+            return;
+        }
+
+        if (trimmedDescription.length < 20) {
+            setError("Your description must contain at least 20 characters so other students understand your post.");
             return;
         }
 
         // Prepare the data expected by Spring Boot.
         const postData = {
-            title: formData.title.trim(),
-            description: formData.description.trim(),
+            title: trimmedTitle,
+            description: trimmedDescription,
             postType: formData.postType,
             category: formData.category.trim()
         };
@@ -589,19 +777,19 @@ function SkillExchange({ token, currentUser }) {
 
                 if (exists) {
 
-                    return previousConversations.map(
-                        (item) =>
-                            item.conversationId ===
-                            formattedConversation.conversationId
+                    return sortConversationsByLatestMessage(
+                        previousConversations.map((item) =>
+                            String(item.conversationId) === String(formattedConversation.conversationId)
                                 ? formattedConversation
                                 : item
+                        )
                     );
                 }
 
-                return [
+                return sortConversationsByLatestMessage([
                     ...previousConversations,
                     formattedConversation
-                ];
+                ]);
             });
 
             // Open the conversation modal.
@@ -613,6 +801,48 @@ function SkillExchange({ token, currentUser }) {
 
             setConversationError(
                 err.message || "Failed to open the conversation."
+            );
+
+        } finally {
+
+            setConversationLoading(false);
+        }
+    }
+
+    // Open a conversation that already exists in the inbox.
+    async function openExistingConversation(conversation) {
+
+        if (!token || conversationLoading) {
+            return;
+        }
+
+        setConversationLoading(true);
+        setConversationError("");
+        setActiveConversationId(conversation.conversationId);
+
+        try {
+
+            // Retrieve the complete message history for this conversation.
+            const messages = await getMessages(
+                conversation.conversationId,
+                token
+            );
+
+            setConversations((previousConversations) =>
+                sortConversationsByLatestMessage(
+                    previousConversations.map((item) =>
+                        String(item.conversationId) ===
+                        String(conversation.conversationId)
+                            ? { ...item, messages }
+                            : item
+                    )
+                )
+            );
+
+        } catch (err) {
+
+            setConversationError(
+                err.message || "Failed to retrieve this conversation."
             );
 
         } finally {
@@ -657,24 +887,33 @@ function SkillExchange({ token, currentUser }) {
         );
 
         // Add the message returned by the backend.
-        setConversations((previousConversations) =>
-
-            previousConversations.map((conversation) =>
-
-                conversation.conversationId === conversationId
-
+        setConversations((previousConversations) => {
+            const updatedConversations = previousConversations.map((conversation) =>
+                String(conversation.conversationId) === String(conversationId)
                     ? {
                         ...conversation,
-
                         messages: [
-                            ...conversation.messages,
+                            ...(conversation.messages || []),
                             savedMessage
                         ]
                     }
-
                     : conversation
-            )
-        );
+            );
+
+            // Move the conversation just updated to the top of the inbox.
+            const updatedConversation = updatedConversations.find(
+                (conversation) => String(conversation.conversationId) === String(conversationId)
+            );
+
+            return updatedConversation
+                ? [
+                    updatedConversation,
+                    ...updatedConversations.filter(
+                        (conversation) => String(conversation.conversationId) !== String(conversationId)
+                    )
+                ]
+                : sortConversationsByLatestMessage(updatedConversations);
+        });
     }
 
     // ==========================================
@@ -729,6 +968,30 @@ function SkillExchange({ token, currentUser }) {
                     }
                 />
 
+                {searchQuery.trim() && (
+                    <button
+                        type="button"
+                        className="exchange-clear-search-btn"
+                        onClick={() => setSearchQuery("")}
+                        aria-label="Clear search"
+                    >
+                        Clear Search
+                    </button>
+                )}
+
+                {/* Sort order */}
+                <label className="exchange-sort-control">
+                    <span>Sort posts:</span>
+                    <select
+                        value={postSortOrder}
+                        onChange={(e) => setPostSortOrder(e.target.value)}
+                        aria-label="Sort posts by date"
+                    >
+                        <option value="newest">Newest first</option>
+                        <option value="oldest">Oldest first</option>
+                    </select>
+                </label>
+
                 {/* Post type filters */}
                 <div className="exchange-filters">
 
@@ -751,6 +1014,10 @@ function SkillExchange({ token, currentUser }) {
 
                 </div>
 
+                <p className="exchange-results-count" aria-live="polite">
+                    Showing {filteredPosts.length} of {posts.length} posts
+                </p>
+
                 {/* Create post button */}
                 <button
                     className="exchange-create-btn"
@@ -759,6 +1026,87 @@ function SkillExchange({ token, currentUser }) {
                 >
                     + Create Post
                 </button>
+
+            </div>
+
+            {/* CONVERSATION INBOX */}
+            <div className="exchange-inbox">
+
+                <div className="exchange-inbox-header">
+                    <div>
+                        <h3>Messages</h3>
+                        <p>Your conversations with other students</p>
+                    </div>
+                    <span className="exchange-inbox-count">
+                        {conversations.length}
+                    </span>
+                </div>
+
+                {inboxLoading && (
+                    <p className="exchange-inbox-status">
+                        Loading your conversations...
+                    </p>
+                )}
+
+                {inboxError && (
+                    <p className="exchange-error" role="alert">
+                        {inboxError}
+                    </p>
+                )}
+
+                {!inboxLoading && !inboxError && conversations.length === 0 && (
+                    <p className="exchange-inbox-empty">
+                        You have no conversations yet. Use Contact Student on a post to start one.
+                    </p>
+                )}
+
+                {conversations.length > 0 && (
+                    <div className="exchange-inbox-list">
+                        {conversations.map((conversation) => {
+
+                            const latestMessage =
+                                conversation.messages?.length > 0
+                                    ? conversation.messages[
+                                          conversation.messages.length - 1
+                                      ]
+                                    : null;
+
+                            const sentByCurrentStudent =
+                                latestMessage &&
+                                String(latestMessage.senderId) ===
+                                    String(currentStudent.id);
+
+                            const previewText = latestMessage
+                                ? `${sentByCurrentStudent ? "You: " : ""}${
+                                      latestMessage.content || "New message"
+                                  }`
+                                : "No messages yet";
+
+                            return (
+                                <button
+                                    type="button"
+                                    className="exchange-inbox-item"
+                                    key={conversation.conversationId}
+                                    onClick={() => openExistingConversation(conversation)}
+                                    disabled={conversationLoading}
+                                >
+                                    <span className="exchange-inbox-avatar">
+                                        {(conversation.student.name || "S")
+                                            .charAt(0)
+                                            .toUpperCase()}
+                                    </span>
+                                    <span className="exchange-inbox-info">
+                                        <strong>{conversation.student.name}</strong>
+                                        <span>{previewText}</span>
+                                    </span>
+                                    <span className="exchange-inbox-arrow" aria-hidden="true">
+                                        &rsaquo;
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                )}
 
             </div>
 
@@ -788,9 +1136,20 @@ function SkillExchange({ token, currentUser }) {
                 !loadError &&
                 filteredPosts.length === 0 && (
 
-                    <p className="exchange-empty">
-                        No posts found. Try another search.
-                    </p>
+                    <div className="exchange-empty-state">
+                        <h3>No posts match your search</h3>
+                        <p>Try a different keyword or reset your filters to see all posts.</p>
+                        <button
+                            type="button"
+                            className="exchange-reset-filters-btn"
+                            onClick={() => {
+                                setSearchQuery("");
+                                setSelectedType("ALL");
+                            }}
+                        >
+                            Reset Search and Filters
+                        </button>
+                    </div>
 
                 )}
 
@@ -818,20 +1177,24 @@ function SkillExchange({ token, currentUser }) {
             {/* POSTS GRID */}
             <div className="exchange-grid">
 
-                {filteredPosts.map((post) => (
+                {sortedPosts.map((post) => (
 
                     <div
                         className="exchange-card"
                         key={post.postId}
                     >
 
-                        {/* Post type and category */}
+                        {/* Post type, category, and publication age */}
                         <div className="exchange-card-header">
 
                             <span
                                 className={`exchange-type ${post.postType.toLowerCase()}`}
                             >
-                                {post.postType}
+                                {post.postType === "NEED" ? "I NEED" : "I HAVE"}
+                            </span>
+
+                            <span className="exchange-post-type-caption">
+                                {post.postType === "NEED" ? "Looking for help" : "Offering a skill"}
                             </span>
 
                             <span className="exchange-category">
@@ -840,10 +1203,16 @@ function SkillExchange({ token, currentUser }) {
 
                         </div>
 
+                        {formatPostAge(post) && (
+                            <span className="exchange-post-age">
+                                {formatPostAge(post)}
+                            </span>
+                        )}
+
                         {/* Post information */}
                         <h3>{post.title}</h3>
 
-                        <p>{post.description}</p>
+                        <p className="exchange-card-description">{post.description}</p>
 
                         {/* Retrieve real matching results */}
                         <button
@@ -855,8 +1224,16 @@ function SkillExchange({ token, currentUser }) {
 
                         {/* Author and ownership indicator */}
                         <div className="exchange-author">
-
-                            Posted by {post.authorName}
+                            <span className="exchange-author-avatar" aria-hidden="true">
+                                {(post.authorName || "Student")
+                                    .trim()
+                                    .split(/\s+/)
+                                    .filter(Boolean)
+                                    .slice(0, 2)
+                                    .map((part) => part.charAt(0).toUpperCase())
+                                    .join("")}
+                            </span>
+                            <span className="exchange-author-name">Posted by {post.authorName || "Student"}</span>
 
                             {isOwnPost(post) && (
 
@@ -979,14 +1356,16 @@ function SkillExchange({ token, currentUser }) {
                                 id="post-title"
                                 type="text"
                                 name="title"
-                                placeholder="Enter a post title"
+                                placeholder="e.g. Need help with Python or I can teach French"
                                 value={formData.title}
                                 onChange={handleChange}
                                 disabled={saving}
+                                maxLength={100}
                                 required
                             />
+                            <small className="exchange-field-hint">Keep it short and specific (at least 5 characters). {formData.title.length}/100</small>
 
-                            {/* Post type */}
+                            {/* Clearly distinguish whether you need or offer a skill */}
                             <label htmlFor="post-type">
                                 Post Type
                             </label>
@@ -1008,6 +1387,8 @@ function SkillExchange({ token, currentUser }) {
                                 </option>
 
                             </select>
+
+                            <small className="exchange-field-hint">NEED means you are looking for help; HAVE means you can offer help.</small>
 
                             {/* Category */}
                             <label htmlFor="post-category">
@@ -1060,13 +1441,15 @@ function SkillExchange({ token, currentUser }) {
                             <textarea
                                 id="post-description"
                                 name="description"
-                                placeholder="Describe what you need or offer..."
+                                placeholder="Add details: what you want to learn or teach, your level, availability, or what kind of help would be useful..."
                                 value={formData.description}
                                 onChange={handleChange}
                                 rows={5}
                                 disabled={saving}
+                                maxLength={1000}
                                 required
                             />
+                            <small className="exchange-field-hint">Be specific so other students understand your post (at least 20 characters). {formData.description.length}/1000</small>
 
                             {/* Validation and backend errors */}
                             {error && (

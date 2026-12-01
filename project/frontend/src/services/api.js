@@ -1,3 +1,4 @@
+
 // Centralized function for communicating with the backend.
 export async function apiRequest(endpoint, options = {}) {
 
@@ -26,7 +27,17 @@ export async function apiRequest(endpoint, options = {}) {
     // Handle unsuccessful HTTP responses.
     if (!response.ok) {
 
-        const errorData = await response.json().catch(() => null);
+        const responseText = await response.text();
+
+        let errorData = null;
+
+        try {
+            errorData = responseText
+                ? JSON.parse(responseText)
+                : null;
+        } catch {
+            errorData = null;
+        }
 
         const error = new Error(
             errorData?.message ||
@@ -38,11 +49,23 @@ export async function apiRequest(endpoint, options = {}) {
         throw error;
     }
 
-    // DELETE requests can return 204 No Content.
+    // Handle responses without a body.
     if (response.status === 204) {
         return null;
     }
 
-    // Convert the JSON response into a JavaScript object.
-    return await response.json();
+    // Read the response body as text first.
+    const responseText = await response.text();
+
+    // An empty successful response is valid.
+    if (!responseText.trim()) {
+        return null;
+    }
+
+    // Convert non-empty JSON responses into JavaScript objects.
+    try {
+        return JSON.parse(responseText);
+    } catch {
+        throw new Error("The server returned an invalid JSON response.");
+    }
 }

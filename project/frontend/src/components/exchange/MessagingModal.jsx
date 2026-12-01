@@ -1,71 +1,69 @@
+
 import { useState, useEffect, useRef } from "react";
 import "./MessagingModal.css";
 
 function MessagingModal({
     student,
     currentStudent,
-    messages,
+    messages = [],
     onSendMessage,
     onClose,
     loading = false,
     loadError = ""
 }) {
-
-    // Store the message currently being written.
     const [message, setMessage] = useState("");
-
-    // Store validation and backend errors.
     const [error, setError] = useState("");
-
-    // Indicate whether a message is being sent.
     const [sending, setSending] = useState(false);
 
-    // Reference to the bottom of the conversation.
     const messagesEndRef = useRef(null);
+
+    const studentName = student?.name || "Student";
 
     // Automatically scroll down when messages change.
     useEffect(() => {
-
         messagesEndRef.current?.scrollIntoView({
             behavior: "smooth"
         });
-
     }, [messages]);
 
-    // Update the message input.
-    function handleChange(e) {
+    // Close the modal when Escape is pressed.
+    useEffect(() => {
+        function handleKeyDown(event) {
+            if (event.key === "Escape") {
+                onClose();
+            }
+        }
 
-        setMessage(e.target.value);
+        window.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [onClose]);
+
+    // Update the message input.
+    function handleChange(event) {
+        setMessage(event.target.value);
         setError("");
     }
 
     // Validate and send a message asynchronously.
-    async function handleSend(e) {
+    async function handleSend(event) {
+        event.preventDefault();
 
-        // Prevent the page from refreshing.
-        e.preventDefault();
-
-        // Prevent duplicate submissions.
         if (sending || loading || loadError) {
             return;
         }
 
         const content = message.trim();
 
-        // Reject empty or whitespace-only messages.
         if (!content) {
-
             setError("Please enter a message.");
             return;
         }
 
-        // Apply the frontend message length limit.
         if (content.length > 500) {
-
-            setError(
-                "Messages cannot exceed 500 characters."
-            );
-
+            setError("Messages cannot exceed 500 characters.");
             return;
         }
 
@@ -73,175 +71,156 @@ function MessagingModal({
         setError("");
 
         try {
-
-            // Wait for the parent component to send
-            // the message to the backend.
             await onSendMessage(content);
 
             // Clear the input only after successful sending.
             setMessage("");
-
         } catch (err) {
-
-            // Preserve the message if sending fails.
             setError(
                 err.message || "Failed to send the message."
             );
-
         } finally {
-
             setSending(false);
         }
     }
 
-    // Convert the message date into a readable time.
+    // Convert a message date into a readable time.
     function formatTime(date) {
+        if (!date) {
+            return "";
+        }
 
-        return new Date(date).toLocaleTimeString([], {
+        const parsedDate = new Date(date);
+
+        if (Number.isNaN(parsedDate.getTime())) {
+            return "";
+        }
+
+        return parsedDate.toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit"
         });
     }
 
     return (
-
-        // Close the modal when clicking outside it.
         <div
             className="messaging-overlay"
             onClick={onClose}
         >
-
             <div
                 className="messaging-modal"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="messaging-title"
-                onClick={(e) => e.stopPropagation()}
+                onClick={(event) => event.stopPropagation()}
             >
-
                 {/* Conversation header */}
                 <div className="messaging-header">
-
-                    {/* Student avatar */}
-                    <div className="messaging-avatar">
-                        {student.name?.charAt(0) || "?"}
+                    <div
+                        className="messaging-avatar"
+                        aria-hidden="true"
+                    >
+                        {studentName.charAt(0).toUpperCase()}
                     </div>
 
-                    {/* Student information */}
                     <div className="messaging-student">
-
                         <h3 id="messaging-title">
-                            {student.name}
+                            {studentName}
                         </h3>
 
                         <span>Student Exchange</span>
-
                     </div>
 
-                    {/* Close the conversation */}
                     <button
+                        type="button"
                         className="messaging-close"
                         aria-label="Close conversation"
                         onClick={onClose}
                     >
                         &times;
                     </button>
-
                 </div>
 
                 {/* Conversation messages */}
-                <div className="messaging-history">
-
-                    {/* Display loading state */}
+                <div
+                    className="messaging-history"
+                    aria-live="polite"
+                    aria-relevant="additions"
+                >
                     {loading && (
-
                         <div className="messaging-empty">
-
                             <h4>Loading messages...</h4>
-
                             <p>Please wait.</p>
-
                         </div>
-
                     )}
 
-                    {/* Display conversation loading errors */}
                     {loadError && (
-
                         <p
                             className="messaging-error"
                             role="alert"
                         >
                             {loadError}
                         </p>
-
                     )}
 
-                    {/* Display a message for new conversations */}
                     {!loading &&
                         !loadError &&
                         messages.length === 0 && (
-
                             <div className="messaging-empty">
-
                                 <h4>Start a conversation</h4>
 
                                 <p>
-                                    Send a message to {student.name}
+                                    Send a message to {studentName}
                                     {" "}to discuss skills and learning.
                                 </p>
-
                             </div>
-
                         )}
 
-                    {/* Display every message */}
-                    {messages.map((item) => {
+                    {!loading &&
+                        !loadError &&
+                        messages.map((item, index) => {
+                            // Compare IDs as strings to avoid
+                            // number-versus-string mismatches.
+                            const isSent =
+                                String(item.senderId) ===
+                                String(currentStudent?.id);
 
-                        // Determine whether the current
-                        // student sent this message.
-                        const isSent =
-                            item.senderId === currentStudent.id;
+                            const formattedTime = formatTime(item.sentAt);
 
-                        return (
+                            return (
+                                <div
+                                    key={
+                                        item.messageId ??
+                                        `${item.sentAt || "message"}-${index}`
+                                    }
+                                    className={`messaging-message ${
+                                        isSent ? "sent" : "received"
+                                    }`}
+                                >
+                                    <div className="messaging-bubble">
+                                        {item.content}
+                                    </div>
 
-                            <div
-                                key={item.messageId}
-                                className={`messaging-message ${
-                                    isSent ? "sent" : "received"
-                                }`}
-                            >
-
-                                {/* Message content */}
-                                <div className="messaging-bubble">
-                                    {item.content}
+                                    {formattedTime && (
+                                        <span className="messaging-time">
+                                            {formattedTime}
+                                        </span>
+                                    )}
                                 </div>
+                            );
+                        })}
 
-                                {/* Message timestamp */}
-                                <span className="messaging-time">
-                                    {formatTime(item.sentAt)}
-                                </span>
-
-                            </div>
-
-                        );
-                    })}
-
-                    {/* Scroll target */}
                     <div ref={messagesEndRef} />
-
                 </div>
 
-                {/* Display validation and sending errors */}
+                {/* Validation and sending errors */}
                 {error && (
-
                     <p
                         className="messaging-error"
                         role="alert"
                     >
                         {error}
                     </p>
-
                 )}
 
                 {/* Message composition form */}
@@ -249,7 +228,6 @@ function MessagingModal({
                     className="messaging-form"
                     onSubmit={handleSend}
                 >
-
                     <input
                         type="text"
                         placeholder="Write a message..."
@@ -270,20 +248,15 @@ function MessagingModal({
                             !!loadError
                         }
                     >
-
                         {sending ? "Sending..." : "Send"}
-
                     </button>
-
                 </form>
 
-                {/* Display the number of typed characters */}
+                {/* Character counter */}
                 <div className="messaging-counter">
                     {message.length}/500
                 </div>
-
             </div>
-
         </div>
     );
 }

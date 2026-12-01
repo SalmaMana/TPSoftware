@@ -1,3 +1,4 @@
+
 import { apiRequest } from "./api";
 
 // Create a conversation with another student.
@@ -44,6 +45,18 @@ export function sendMessage(conversationId, content, token) {
             body: JSON.stringify({
                 content
             })
+        }
+    );
+}
+
+// Mark a conversation as read for the authenticated student.
+export function markConversationAsRead(conversationId, token) {
+
+    return apiRequest(
+        `/api/conversations/${conversationId}/messages/read`,
+        {
+            method: "PUT",
+            token
         }
     );
 }

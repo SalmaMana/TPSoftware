@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import MessagingModal from "../components/exchange/MessagingModal";
+import { proposeSession } from "../services/sessionService";
 
 import {
     getAllPosts,
@@ -13,7 +14,8 @@ import {
     createConversation,
     getMyConversations,
     getMessages,
-    sendMessage
+    sendMessage,
+    markConversationAsRead
 } from "../services/messageService";
 
 import "./SkillExchange.css";
@@ -111,8 +113,9 @@ function SkillExchange({ token, currentUser }) {
 
     // Search and filtering states.
     const [selectedType, setSelectedType] = useState("ALL");
+    const [selectedCategory, setSelectedCategory] = useState("ALL");
     const [searchQuery, setSearchQuery] = useState("");
-    const [postSortOrder, setPostSortOrder] = useState("newest");
+    const [postSortOrder, setPostSortOrder] = useState("newest"); 
 
     // Loading and API error states.
     const [loading, setLoading] = useState(true);
@@ -133,13 +136,25 @@ function SkillExchange({ token, currentUser }) {
     const [deleteError, setDeleteError] = useState("");
 
     // Matching states.
-    const [matchingPost, setMatchingPost] = useState(null);
-    const [matchingPosts, setMatchingPosts] = useState([]);
-    const [matchingLoading, setMatchingLoading] = useState(false);
-    const [matchingError, setMatchingError] = useState("");
+const [matchingPost, setMatchingPost] = useState(null);
+const [matchingPosts, setMatchingPosts] = useState([]);
+const [matchingLoading, setMatchingLoading] = useState(false);
+const [matchingError, setMatchingError] = useState("");
+
+// Sorting order for matching results.
+const [matchSortOrder, setMatchSortOrder] = useState("best");
+// Session proposal modal state
+const [sessionProposalPost, setSessionProposalPost] = useState(null);
+const [sessionScheduledAt, setSessionScheduledAt] = useState("");
+const [sessionDetails, setSessionDetails] = useState("");
+const [sessionProposalLoading, setSessionProposalLoading] = useState(false);
+const [sessionProposalError, setSessionProposalError] = useState("");
+const [sessionProposalSuccess, setSessionProposalSuccess] = useState("");
 
     // Real messaging states.
     const [conversations, setConversations] = useState([]);
+    // Track unread messages in each conversation.
+    const [unreadCounts, setUnreadCounts] = useState({});
 
     const [activeConversationId, setActiveConversationId] =
         useState(null);
@@ -159,6 +174,23 @@ function SkillExchange({ token, currentUser }) {
         id: currentUser?.userId,
         name: currentUser?.fullName
     };
+    // Sort matching results based on the selected order.
+const sortedMatchingPosts = [...matchingPosts].sort((a, b) => {
+
+    if (matchSortOrder === "best") {
+        return (b.matchingScore || 0) - (a.matchingScore || 0);
+    }
+
+    if (matchSortOrder === "lowest") {
+        return (a.matchingScore || 0) - (b.matchingScore || 0);
+    }
+
+    if (matchSortOrder === "alphabetical") {
+        return (a.title || "").localeCompare(b.title || "");
+    }
+
+    return 0;
+});
 
     // Retrieve the currently active conversation.
     const activeConversation = conversations.find(
@@ -294,7 +326,22 @@ function SkillExchange({ token, currentUser }) {
                 );
 
                 if (!cancelled) {
-                    setConversations(sortConversationsByLatestMessage(formattedConversations));
+                    // Save the loaded conversations in sorted order.
+const sortedConversations = sortConversationsByLatestMessage(
+    formattedConversations
+);
+
+setConversations(sortedConversations);
+
+// Use the unread counts calculated by the backend.
+const counts = {};
+
+data.forEach((conversation) => {
+    counts[conversation.conversationId] =
+        conversation.unreadCount || 0;
+});
+
+setUnreadCounts(counts);
                 }
 
             } catch (err) {
@@ -338,23 +385,30 @@ function SkillExchange({ token, currentUser }) {
     // Filter posts according to their type and search query.
     const filteredPosts = posts.filter((post) => {
 
-        const matchesType =
-            selectedType === "ALL" ||
-            post.postType === selectedType;
+    // Filter by post type.
+    const matchesType =
+        selectedType === "ALL" ||
+        post.postType === selectedType;
 
-        const query = searchQuery.toLowerCase().trim();
+    // Filter by category.
+    const matchesCategory =
+        selectedCategory === "ALL" ||
+        post.category === selectedCategory;
 
-        const matchesSearch =
-            (post.title || "").toLowerCase().includes(query) ||
-            (post.description || "").toLowerCase().includes(query) ||
-            (post.category || "").toLowerCase().includes(query) ||
-            (post.authorName || "").toLowerCase().includes(query) ||
-            (post.postType || "").toLowerCase().includes(query) ||
-            (post.postType === "NEED" && "i need looking for help".includes(query)) ||
-            (post.postType === "HAVE" && "i have offering a skill".includes(query));
+    // Filter by keyword.
+    const query = searchQuery.toLowerCase().trim();
 
-        return matchesType && matchesSearch;
-    });
+    const matchesSearch =
+        (post.title || "").toLowerCase().includes(query) ||
+        (post.description || "").toLowerCase().includes(query) ||
+        (post.category || "").toLowerCase().includes(query) ||
+        (post.authorName || "").toLowerCase().includes(query) ||
+        (post.postType || "").toLowerCase().includes(query) ||
+        (post.postType === "NEED" && "i need looking for help".includes(query)) ||
+        (post.postType === "HAVE" && "i have offering a skill".includes(query));
+
+    return matchesType && matchesCategory && matchesSearch;
+});
 
     // Sort filtered posts by their actual creation timestamp.
     // Posts without a valid date are placed after dated posts.
@@ -521,8 +575,8 @@ function SkillExchange({ token, currentUser }) {
 
             // Reset filters to display the saved post.
             setSelectedType("ALL");
+            setSelectedCategory("ALL");
             setSearchQuery("");
-
             resetForm();
 
         } catch (err) {
@@ -638,6 +692,55 @@ function SkillExchange({ token, currentUser }) {
         setMatchingLoading(true);
         setMatchingPost(post);
     }
+    // Open the session proposal form for a matched student.
+function openSessionProposal(post) {
+    setSessionProposalPost(post);
+    setSessionScheduledAt("");
+    setSessionDetails("");
+    setSessionProposalError("");
+    setSessionProposalSuccess("");
+}
+
+// Submit a session proposal to the selected student.
+async function handleSessionProposalSubmit(event) {
+    event.preventDefault();
+
+    if (!sessionProposalPost || !sessionScheduledAt || !sessionDetails.trim()) {
+        setSessionProposalError("Please complete all fields.");
+        return;
+    }
+
+    if (new Date(sessionScheduledAt) <= new Date()) {
+        setSessionProposalError("Please choose a future date and time.");
+        return;
+    }
+
+    setSessionProposalLoading(true);
+    setSessionProposalError("");
+    setSessionProposalSuccess("");
+
+    try {
+        await proposeSession(
+            {
+                receiverId: sessionProposalPost.authorId,
+                scheduledAt: sessionScheduledAt,
+                details: sessionDetails.trim()
+            },
+            token
+        );
+
+        setSessionProposalSuccess("Session proposal sent successfully!");
+        setSessionProposalPost(null);
+        setSessionScheduledAt("");
+        setSessionDetails("");
+    } catch (error) {
+        setSessionProposalError(
+            error.message || "Failed to send session proposal."
+        );
+    } finally {
+        setSessionProposalLoading(false);
+    }
+}
 
     // Retrieve matching posts from the backend.
     useEffect(() => {
@@ -663,19 +766,20 @@ function SkillExchange({ token, currentUser }) {
 
                 // Extract the complementary post.
                 const formattedMatches = results.map(
-                    (match) => {
+                (match) => {
 
-                        const complementaryPost =
-                            matchingPost.postType === "NEED"
-                                ? match.havePost
-                                : match.needPost;
+        const complementaryPost =
+            matchingPost.postType === "NEED"
+                ? match.havePost
+                : match.needPost;
 
-                        return {
-                            ...complementaryPost,
-                            matchingScore: match.matchingScore
-                        };
-                    }
-                );
+        return {
+            ...complementaryPost,
+            matchingScore: match.matchingScore,
+            sharedKeywords: match.sharedKeywords || []
+        };
+    }
+);
 
                 if (!cancelled) {
                     setMatchingPosts(formattedMatches);
@@ -819,14 +923,22 @@ function SkillExchange({ token, currentUser }) {
         setConversationLoading(true);
         setConversationError("");
         setActiveConversationId(conversation.conversationId);
+        
 
         try {
 
-            // Retrieve the complete message history for this conversation.
-            const messages = await getMessages(
-                conversation.conversationId,
-                token
-            );
+            // Mark the conversation as read first.
+await markConversationAsRead(conversation.conversationId, token);
+
+// Then load its messages.
+const messages = await getMessages(conversation.conversationId, token);
+
+// Clear the unread badge for this conversation.
+setUnreadCounts((previous) => ({
+    ...previous,
+    [conversation.conversationId]: 0
+}));
+
 
             setConversations((previousConversations) =>
                 sortConversationsByLatestMessage(
@@ -953,6 +1065,7 @@ function SkillExchange({ token, currentUser }) {
             <p className="exchange-subtitle">
                 Share your skills, find help, and learn together.
             </p>
+            {/* Category filter */}
 
             {/* Search and filtering controls */}
             <div className="exchange-controls">
@@ -991,6 +1104,24 @@ function SkillExchange({ token, currentUser }) {
                         <option value="oldest">Oldest first</option>
                     </select>
                 </label>
+                {/* Category filter */}
+              <label className="exchange-category-filter">
+                  <span>Category:</span>
+
+                     <select
+                    value={selectedCategory}
+                    onChange={(e) => setSelectedCategory(e.target.value)}
+                      aria-label="Filter posts by category"
+                      >
+        <option value="ALL">All Categories</option>
+
+        {categories.map((category) => (
+            <option key={category} value={category}>
+                {category}
+            </option>
+        ))}
+    </select>
+</label>
 
                 {/* Post type filters */}
                 <div className="exchange-filters">
@@ -1096,9 +1227,16 @@ function SkillExchange({ token, currentUser }) {
                                             .toUpperCase()}
                                     </span>
                                     <span className="exchange-inbox-info">
-                                        <strong>{conversation.student.name}</strong>
-                                        <span>{previewText}</span>
-                                    </span>
+    <strong>{conversation.student.name}</strong>
+    <span>{previewText}</span>
+</span>
+
+{/* Unread messages badge */}
+{(unreadCounts[conversation.conversationId] || 0) > 0 && (
+    <span className="exchange-unread-badge">
+        {unreadCounts[conversation.conversationId]}
+    </span>
+)}
                                     <span className="exchange-inbox-arrow" aria-hidden="true">
                                         &rsaquo;
                                     </span>
@@ -1140,14 +1278,15 @@ function SkillExchange({ token, currentUser }) {
                         <h3>No posts match your search</h3>
                         <p>Try a different keyword or reset your filters to see all posts.</p>
                         <button
-                            type="button"
-                            className="exchange-reset-filters-btn"
-                            onClick={() => {
-                                setSearchQuery("");
-                                setSelectedType("ALL");
-                            }}
-                        >
-                            Reset Search and Filters
+                         type="button"
+                         className="exchange-reset-filters-btn"
+                         onClick={() => {
+                          setSearchQuery("");
+                          setSelectedType("ALL");
+                          setSelectedCategory("ALL");
+                          }}
+>
+                        Reset Search and Filters
                         </button>
                     </div>
 
@@ -1746,6 +1885,25 @@ function SkillExchange({ token, currentUser }) {
                             </p>
 
                         )}
+                        {/* Sort matching results */}
+{!matchingLoading && !matchingError && matchingPosts.length > 1 && (
+
+    <label className="exchange-match-sort">
+
+        <span>Sort matches:</span>
+
+        <select
+            value={matchSortOrder}
+            onChange={(e) => setMatchSortOrder(e.target.value)}
+        >
+            <option value="best">Best match first</option>
+            <option value="lowest">Lowest score first</option>
+            <option value="alphabetical">Alphabetical</option>
+        </select>
+
+    </label>
+
+)}
 
                         {/* Number of matching posts */}
                         {!matchingLoading && !matchingError && (
@@ -1783,7 +1941,7 @@ function SkillExchange({ token, currentUser }) {
                         {/* Matching posts list */}
                         <div className="exchange-match-list">
 
-                            {matchingPosts.map((post) => (
+                            {sortedMatchingPosts.map((post) => (
 
                                 <div
                                     className="exchange-match-card"
@@ -1822,6 +1980,36 @@ function SkillExchange({ token, currentUser }) {
                                         ).toFixed(1)}%
 
                                     </div>
+                                    {/* Explanation of why the posts match */}
+{post.sharedKeywords?.length > 0 && (
+
+    <div className="exchange-match-explanation">
+
+        <h5>Shared keywords</h5>
+
+        <div className="exchange-keyword-tags">
+
+            {post.sharedKeywords.map((keyword) => (
+
+                <span
+                    className="exchange-keyword-tag"
+                    key={keyword}
+                >
+                    {keyword}
+                </span>
+
+            ))}
+
+        </div>
+
+        <p className="exchange-match-reason">
+            Both posts mention similar keywords,
+            which contributed to this match.
+        </p>
+
+    </div>
+
+)}
 
                                     {/* Author information */}
                                     <div className="exchange-author">
@@ -1840,21 +2028,24 @@ function SkillExchange({ token, currentUser }) {
 
                                     {/* Contact the matched student */}
                                     {!isOwnPost(post) && (
+    <>
+        <button
+            className="exchange-match-btn"
+            disabled={post.authorId == null || conversationLoading}
+            onClick={() => openConversation(post)}
+        >
+            Contact Student
+        </button>
 
-                                        <button
-                                            className="exchange-match-btn"
-                                            disabled={
-                                                post.authorId == null ||
-                                                conversationLoading
-                                            }
-                                            onClick={() =>
-                                                openConversation(post)
-                                            }
-                                        >
-                                            Contact Student
-                                        </button>
-
-                                    )}
+        <button
+            className="exchange-details-btn"
+            disabled={post.authorId == null}
+            onClick={() => openSessionProposal(post)}
+        >
+            Propose Session
+        </button>
+    </>
+)}
 
                                 </div>
 
@@ -1986,6 +2177,136 @@ function SkillExchange({ token, currentUser }) {
                 />
 
             )}
+                        {/* SESSION PROPOSAL MODAL */}
+            {sessionProposalPost && (
+
+                <div
+                    className="exchange-modal-overlay"
+                    onClick={() => {
+                        if (!sessionProposalLoading) {
+                            setSessionProposalPost(null);
+                        }
+                    }}
+                >
+
+                    <div
+                        className="exchange-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="session-proposal-title"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+
+                        {/* Modal header */}
+                        <div className="exchange-modal-header">
+
+                            <h3 id="session-proposal-title">
+                                Propose a Session
+                            </h3>
+
+                            <button
+                                type="button"
+                                className="exchange-close-btn"
+                                aria-label="Close proposal form"
+                                onClick={() => setSessionProposalPost(null)}
+                                disabled={sessionProposalLoading}
+                            >
+                                &times;
+                            </button>
+
+                        </div>
+
+                        <p className="exchange-modal-subtitle">
+                            Propose a session with{" "}
+                            <strong>
+                                {sessionProposalPost.authorName || "this student"}
+                            </strong>.
+                        </p>
+
+                        {/* Session proposal form */}
+                        <form
+                            className="exchange-form"
+                            onSubmit={handleSessionProposalSubmit}
+                        >
+
+                            <label htmlFor="session-scheduled-at">
+                                Date and time
+                            </label>
+
+                            <input
+                                id="session-scheduled-at"
+                                type="datetime-local"
+                                value={sessionScheduledAt}
+                                onChange={(e) =>
+                                    setSessionScheduledAt(e.target.value)
+                                }
+                                disabled={sessionProposalLoading}
+                                required
+                            />
+
+                            <label htmlFor="session-details">
+                                Session details
+                            </label>
+
+                            <textarea
+                                id="session-details"
+                                value={sessionDetails}
+                                onChange={(e) =>
+                                    setSessionDetails(e.target.value)
+                                }
+                                placeholder="Describe what you'd like to work on together..."
+                                maxLength={2000}
+                                rows={4}
+                                disabled={sessionProposalLoading}
+                                required
+                            />
+
+                            {/* Proposal error */}
+                            {sessionProposalError && (
+
+                                <p
+                                    className="exchange-error"
+                                    role="alert"
+                                >
+                                    {sessionProposalError}
+                                </p>
+
+                            )}
+
+                            {/* Form actions */}
+                            <div className="exchange-form-actions">
+
+                                <button
+                                    type="button"
+                                    className="exchange-cancel-btn"
+                                    onClick={() =>
+                                        setSessionProposalPost(null)
+                                    }
+                                    disabled={sessionProposalLoading}
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className="exchange-submit-btn"
+                                    disabled={sessionProposalLoading}
+                                >
+                                    {sessionProposalLoading
+                                        ? "Sending..."
+                                        : "Send Proposal"}
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            )}
+
 
         </section>
     );

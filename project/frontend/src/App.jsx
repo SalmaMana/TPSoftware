@@ -10,6 +10,8 @@ import StudentProfile from "./pages/StudentProfile";
 import Footer from "./components/Footer";
 import BackToTop from "./components/BackToTop";
 
+import AdminDashboard from "./AdminDashboard";
+
 import {
     login,
     getCurrentUser
@@ -112,6 +114,24 @@ function App() {
         setPassword("");
         setLoginError("");
     }
+
+    // Synchronize the user information when the profile is updated.
+    function handleProfileUpdated(updatedProfile) {
+        setCurrentUser((previousUser) => ({
+            ...previousUser,
+            ...updatedProfile
+        }));
+    }
+
+    // Display the admin dashboard for administrator accounts.
+    if (currentUser?.administrator === true) {
+    return (
+        <AdminDashboard
+            token={token}
+            onLogout={handleLogout}
+        />
+    );
+}
 
     return (
         <div className="app">
@@ -238,7 +258,10 @@ function App() {
                 )}
             </section>
 
-            <StudentProfile token={token} />
+            <StudentProfile
+                token={token}
+                onProfileUpdated={handleProfileUpdated}
+            />
 
             <BackToTop />
             <Footer />

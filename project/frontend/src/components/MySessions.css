@@ -1,0 +1,454 @@
+
+/* =========================================
+   MY SESSIONS SECTION
+========================================= */
+
+.my-sessions {
+    width: 100%;
+    margin-top: 30px;
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.sessions-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.sessions-header h2 {
+    margin: 0 0 7px;
+    color: #1f2937;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.sessions-header p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.sessions-count {
+    flex-shrink: 0;
+    padding: 8px 13px;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* =========================================
+   SESSION LIST
+========================================= */
+
+.sessions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.session-card {
+    padding: 20px;
+    background: #fafafa;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.session-card:hover {
+    border-color: #c7d2fe;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.session-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.session-card-header h3 {
+    margin: 0 0 7px;
+    color: #1f2937;
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.session-date {
+    margin: 0;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.session-details {
+    margin: 16px 0 0;
+    color: #4b5563;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   SESSION STATUS
+========================================= */
+
+.session-status {
+    flex-shrink: 0;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-accepted {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.status-cancelled {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+/* =========================================
+   SESSION ACTIONS
+========================================= */
+
+.session-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.leave-review-button,
+.submit-review-button,
+.sessions-retry-button {
+    padding: 10px 17px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease,
+                transform 0.2s ease;
+}
+
+.leave-review-button:hover,
+.submit-review-button:hover,
+.sessions-retry-button:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.review-completed {
+    color: #15803d;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.review-unavailable {
+    margin: 0;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+/* =========================================
+   REVIEW FORM
+========================================= */
+
+.session-review-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+}
+
+.session-review-form h4 {
+    margin: 0 0 5px;
+    color: #1f2937;
+    font-size: 17px;
+}
+
+.session-review-form label {
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.rating-selection {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 5px;
+}
+
+.rating-star {
+    padding: 2px;
+    background: transparent;
+    border: none;
+    color: #d1d5db;
+    font-size: 29px;
+    cursor: pointer;
+    transition: color 0.15s ease,
+                transform 0.15s ease;
+}
+
+.rating-star:hover {
+    transform: scale(1.12);
+}
+
+.rating-star.selected {
+    color: #f59e0b;
+}
+
+.rating-selection span {
+    margin-left: 8px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.session-review-form textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px;
+    resize: vertical;
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    color: #374151;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    outline: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.session-review-form textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.session-review-form small {
+    align-self: flex-end;
+    margin-top: -7px;
+    color: #9ca3af;
+    font-size: 11px;
+}
+
+.review-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.submit-review-button:disabled,
+.cancel-review-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.cancel-review-button {
+    padding: 10px 17px;
+    background: #f3f4f6;
+    color: #4b5563;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.cancel-review-button:hover {
+    background: #e5e7eb;
+}
+
+/* =========================================
+   EMPTY, LOADING AND ERROR STATES
+========================================= */
+
+.sessions-empty {
+    padding: 35px 20px;
+    text-align: center;
+    background: #fafafa;
+    border: 1px dashed #d1d5db;
+    border-radius: 12px;
+}
+
+.sessions-empty h3 {
+    margin: 0 0 8px;
+    color: #374151;
+    font-size: 17px;
+}
+
+.sessions-empty p,
+.sessions-message {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.sessions-message {
+    padding: 20px 0;
+}
+
+.sessions-error {
+    margin: 12px 0;
+    color: #dc2626;
+    font-size: 13px;
+}
+
+.sessions-retry-button {
+    margin-top: 8px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 600px) {
+    .my-sessions {
+        padding: 18px;
+        margin-top: 20px;
+    }
+
+    .sessions-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .session-card {
+        padding: 16px;
+    }
+
+    .session-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .session-review-form {
+        padding: 15px;
+    }
+
+    .review-form-actions {
+        flex-direction: column;
+    }
+
+    .review-form-actions button {
+        width: 100%;
+    }
+}
+
+/* Session lifecycle action buttons */
+
+.accept-session-button,
+.reject-session-button,
+.complete-session-button,
+.cancel-session-button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+                transform 0.2s ease,
+                opacity 0.2s ease;
+    margin: 5px 8px 5px 0;
+}
+
+/* Accept */
+.accept-session-button {
+    background-color: #2563eb;
+    color: white;
+}
+
+.accept-session-button:hover {
+    background-color: #1d4ed8;
+}
+
+/* Reject */
+.reject-session-button {
+    background-color: #f3f4f6;
+    color: #374151;
+}
+
+.reject-session-button:hover {
+    background-color: #e5e7eb;
+}
+
+/* Complete */
+.complete-session-button {
+    background-color: #16a34a;
+    color: white;
+}
+
+.complete-session-button:hover {
+    background-color: #15803d;
+}
+
+/* Cancel */
+.cancel-session-button {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.cancel-session-button:hover {
+    background-color: #fecaca;
+}
+
+/* Disabled state */
+.accept-session-button:disabled,
+.reject-session-button:disabled,
+.complete-session-button:disabled,
+.cancel-session-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Small interaction effect */
+.accept-session-button:not(:disabled):hover,
+.reject-session-button:not(:disabled):hover,
+.complete-session-button:not(:disabled):hover,
+.cancel-session-button:not(:disabled):hover {
+    transform: translateY(-1px);
+}
+

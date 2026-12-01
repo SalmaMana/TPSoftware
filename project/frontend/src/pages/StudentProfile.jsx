@@ -6,6 +6,9 @@ import {
 } from "../services/authService";
 
 import "./StudentProfile.css";
+import MySkillExchangePosts from "../components/MySkillExchangePosts";
+import MySessions from "../components/MySessions";
+import StudentReviews from "../components/StudentReviews";
 
 const initialProfile = {
     userId: "",
@@ -16,7 +19,7 @@ const initialProfile = {
     averageRating: null
 };
 
-function StudentProfile({ token }) {
+function StudentProfile({ token, onProfileUpdated }) {
     const [profile, setProfile] = useState(initialProfile);
     const [formData, setFormData] = useState(initialProfile);
 
@@ -27,36 +30,80 @@ function StudentProfile({ token }) {
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
-    // Load the logged-in student's profile.
+    const [reloadKey, setReloadKey] = useState(0);
+    const [reviewRefreshKey, setReviewRefreshKey] = useState(0);
+
+    // Load the authenticated student's profile.
     useEffect(() => {
+        let cancelled = false;
+
         async function loadProfile() {
             if (!token) {
                 setProfile(initialProfile);
                 setFormData(initialProfile);
                 setIsLoading(false);
+                setError("");
                 return;
             }
 
             try {
                 setIsLoading(true);
                 setError("");
+                setMessage("");
 
                 const data = await getCurrentUser(token);
 
-                setProfile(data);
-                setFormData(data);
+                if (!data || typeof data !== "object") {
+                    throw new Error("Invalid profile response.");
+                }
+
+                if (!cancelled) {
+                    setProfile({
+                        ...initialProfile,
+                        ...data
+                    });
+
+                    setFormData({
+                        ...initialProfile,
+                        ...data
+                    });
+                }
             } catch (err) {
-                setError(
-                    err.message || "Unable to load your profile."
-                );
+                if (!cancelled) {
+                    setError(err.message || "Unable to load your profile.");
+                }
             } finally {
-                setIsLoading(false);
+                if (!cancelled) {
+                    setIsLoading(false);
+                }
             }
         }
 
         loadProfile();
-    }, [token]);
 
+        return () => {
+            cancelled = true;
+        };
+    }, [token, reloadKey]);
+
+    // Refresh profile information and received reviews
+    // after a review has been submitted.
+    function handleReviewSubmitted() {
+        setReloadKey((previous) => previous + 1);
+        setReviewRefreshKey((previous) => previous + 1);
+        setMessage("Your review has been submitted successfully.");
+        setError("");
+    }
+
+    // Retry loading the profile.
+    function handleRetry() {
+        setError("");
+        setMessage("");
+        setIsEditing(false);
+        setReloadKey((previous) => previous + 1);
+    }
+
+    // Update form fields.
     function handleChange(event) {
         const { name, value } = event.target;
 
@@ -64,8 +111,12 @@ function StudentProfile({ token }) {
             ...previous,
             [name]: value
         }));
+
+        setMessage("");
+        setError("");
     }
 
+    // Enter edit mode.
     function handleEdit() {
         setFormData({ ...profile });
         setIsEditing(true);
@@ -73,6 +124,7 @@ function StudentProfile({ token }) {
         setError("");
     }
 
+    // Cancel editing.
     function handleCancel() {
         setFormData({ ...profile });
         setIsEditing(false);
@@ -80,9 +132,33 @@ function StudentProfile({ token }) {
         setError("");
     }
 
-    // Save changes through the backend.
+    // Validate and save profile changes.
     async function handleSave(event) {
         event.preventDefault();
+
+        const cleanedFullName = (formData.fullName || "").trim();
+        const cleanedMajor = (formData.major || "").trim();
+
+        if (!cleanedFullName) {
+            setError("Full name cannot be empty.");
+            return;
+        }
+
+        if (cleanedFullName.length > 100 || cleanedMajor.length > 100) {
+            setError("Fields cannot exceed 100 characters.");
+            return;
+        }
+
+        const hasChanges =
+            cleanedFullName !== (profile.fullName || "").trim() ||
+            cleanedMajor !== (profile.major || "").trim();
+
+        if (!hasChanges) {
+            setIsEditing(false);
+            setMessage("No changes were made.");
+            setError("");
+            return;
+        }
 
         try {
             setIsSaving(true);
@@ -91,31 +167,60 @@ function StudentProfile({ token }) {
 
             const updatedProfile = await updateProfile(
                 {
-                    fullName: formData.fullName,
-                    major: formData.major
+                    fullName: cleanedFullName,
+                    major: cleanedMajor
                 },
                 token
             );
 
-            setProfile(updatedProfile);
-            setFormData(updatedProfile);
+            if (!updatedProfile || typeof updatedProfile !== "object") {
+                throw new Error("Invalid profile update response.");
+            }
+
+            const mergedProfile = {
+                ...profile,
+                ...updatedProfile
+            };
+
+            setProfile(mergedProfile);
+            setFormData(mergedProfile);
+
+            // Notify App.jsx so the welcome message is updated too.
+            if (onProfileUpdated) {
+                onProfileUpdated(mergedProfile);
+            }
 
             setIsEditing(false);
             setMessage("Your profile has been updated successfully.");
         } catch (err) {
-            setError(
-                err.message || "Unable to update your profile."
-            );
+            setError(err.message || "Unable to update your profile.");
         } finally {
             setIsSaving(false);
         }
     }
 
+    // Calculate profile completeness.
+    const completionFields = [
+        profile.fullName,
+        profile.email,
+        profile.universityId,
+        profile.major
+    ];
+
+    const completedFields = completionFields.filter(
+        (field) => field && String(field).trim() !== ""
+    ).length;
+
+    const completionPercentage = Math.round(
+        (completedFields / completionFields.length) * 100
+    );
+
     const fullName = profile.fullName || "Your Name";
 
     const rating =
-        profile.averageRating != null
-            ? Number(profile.averageRating).toFixed(1) + " / 5"
+        profile.averageRating != null &&
+        !Number.isNaN(Number(profile.averageRating))
+            ? `${Number(profile.averageRating).toFixed(1)} / 5`
             : "No ratings yet";
 
     return (
@@ -135,8 +240,9 @@ function StudentProfile({ token }) {
                     </p>
                 </div>
 
-                {token && !isLoading && !isEditing && !error && (
+                {token && !isLoading && !isEditing && !error && profile.userId && (
                     <button
+                        type="button"
                         className="profile-edit-button"
                         onClick={handleEdit}
                     >
@@ -148,13 +254,25 @@ function StudentProfile({ token }) {
             {!token ? (
                 <div className="profile-section">
                     <h2>Login Required</h2>
-                    <p>
-                        Please log in to access your student profile.
-                    </p>
+                    <p>Please log in to access your student profile.</p>
                 </div>
             ) : isLoading ? (
-                <div className="profile-section">
+                <div className="profile-section" role="status">
                     <p>Loading your profile...</p>
+                </div>
+            ) : error && !profile.userId ? (
+                <div className="profile-section">
+                    <div className="profile-error-message" role="alert">
+                        {error}
+                    </div>
+
+                    <button
+                        type="button"
+                        className="profile-save-button"
+                        onClick={handleRetry}
+                    >
+                        Retry
+                    </button>
                 </div>
             ) : (
                 <div className="profile-layout">
@@ -220,10 +338,106 @@ function StudentProfile({ token }) {
                             </div>
                         )}
 
+                        {/* Profile completeness */}
+                        <div className="profile-section">
+                            <h2>Profile Completeness</h2>
+
+                            <div
+                                style={{
+                                    display: "flex",
+                                    justifyContent: "space-between",
+                                    alignItems: "center",
+                                    marginBottom: "12px"
+                                }}
+                            >
+                                <span>
+                                    {completedFields} of 4 information fields completed
+                                </span>
+
+                                <strong>{completionPercentage}%</strong>
+                            </div>
+
+                            <div
+                                role="progressbar"
+                                aria-label="Profile completeness"
+                                aria-valuenow={completionPercentage}
+                                aria-valuemin={0}
+                                aria-valuemax={100}
+                                style={{
+                                    width: "100%",
+                                    height: "10px",
+                                    backgroundColor: "#e5e7eb",
+                                    borderRadius: "10px",
+                                    overflow: "hidden"
+                                }}
+                            >
+                                <div
+                                    style={{
+                                        width: `${completionPercentage}%`,
+                                        height: "100%",
+                                        backgroundColor: "#2563eb",
+                                        borderRadius: "10px",
+                                        transition: "width 0.4s ease"
+                                    }}
+                                />
+                            </div>
+
+                            <p style={{ marginTop: "16px" }}>
+                                {completionPercentage === 100
+                                    ? "Your profile is complete!"
+                                    : "Complete the missing information to make your profile more informative."}
+                            </p>
+
+                            <div
+                                style={{
+                                    display: "grid",
+                                    gap: "8px",
+                                    marginTop: "12px"
+                                }}
+                            >
+                                {[
+                                    {
+                                        label: "Full Name",
+                                        value: profile.fullName
+                                    },
+                                    {
+                                        label: "Email",
+                                        value: profile.email
+                                    },
+                                    {
+                                        label: "University ID",
+                                        value: profile.universityId
+                                    },
+                                    {
+                                        label: "Study Program",
+                                        value: profile.major
+                                    }
+                                ].map((item) => (
+                                    <div
+                                        key={item.label}
+                                        style={{
+                                            display: "flex",
+                                            justifyContent: "space-between",
+                                            alignItems: "center",
+                                            gap: "12px"
+                                        }}
+                                    >
+                                        <span>{item.label}</span>
+
+                                        <span>
+                                            {item.value &&
+                                            String(item.value).trim() !== ""
+                                                ? "Completed"
+                                                : "Missing"}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Edit profile form */}
                         {isEditing ? (
-
                             <form onSubmit={handleSave}>
-
                                 <div className="profile-section">
                                     <h2>Personal Information</h2>
 
@@ -241,7 +455,7 @@ function StudentProfile({ token }) {
                                                 onChange={handleChange}
                                                 placeholder="Enter your full name"
                                                 required
-                                                maxLength="100"
+                                                maxLength={100}
                                             />
                                         </div>
 
@@ -281,7 +495,7 @@ function StudentProfile({ token }) {
                                                 value={formData.major || ""}
                                                 onChange={handleChange}
                                                 placeholder="e.g. Computer Science"
-                                                maxLength="100"
+                                                maxLength={100}
                                             />
                                         </div>
 
@@ -310,11 +524,8 @@ function StudentProfile({ token }) {
                                     </button>
 
                                 </div>
-
                             </form>
-
                         ) : (
-
                             <div className="profile-section">
                                 <h2>Personal Information</h2>
 
@@ -349,13 +560,31 @@ function StudentProfile({ token }) {
                                     <strong>{rating}</strong>
                                 </div>
                             </div>
-
                         )}
+
+                        {/* Student's own Skill Exchange posts */}
+                        <MySkillExchangePosts
+                            token={token}
+                            studentId={profile.userId}
+                        />
+
+                        {/* Sessions and review submission */}
+                        <MySessions
+                            token={token}
+                            studentId={profile.userId}
+                            onReviewSubmitted={handleReviewSubmitted}
+                        />
+
+                        {/* Reviews received by the student */}
+                        <StudentReviews
+                            key={reviewRefreshKey}
+                            studentId={profile.userId}
+                            token={token}
+                        />
 
                     </main>
                 </div>
             )}
-
         </section>
     );
 }

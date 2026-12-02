@@ -5,6 +5,9 @@ import "./AdminDashboard.css";
 // Skill Posts management component.
 import AdminSkillPosts from "./components/admin/AdminSkillPosts";
 
+// Reports management component.
+import AdminReports from "./components/admin/AdminReports";
+
 // Existing student management services.
 import {
     getAdminStudents,
@@ -69,6 +72,7 @@ function AdminDashboard({ token, onLogout }) {
         setActionError("");
 
         try {
+
             if (student.suspended) {
                 await activateStudent(token, student.userId);
             } else {
@@ -191,6 +195,7 @@ function AdminDashboard({ token, onLogout }) {
                         </button>
 
                         {/* Loading errors */}
+
                         {studentError && (
                             <p
                                 role="alert"
@@ -201,6 +206,7 @@ function AdminDashboard({ token, onLogout }) {
                         )}
 
                         {/* Action errors */}
+
                         {actionError && (
                             <p
                                 role="alert"
@@ -313,9 +319,9 @@ function AdminDashboard({ token, onLogout }) {
 
                 {/* ================= SKILL POSTS ================= */}
 
-                {/* Display our new Skill Posts component.
+                {/* Display the Skill Posts management component.
                     Pass the administrator's JWT token so
-                    that authenticated API requests can be made. */}
+                    authenticated API requests can be made. */}
 
                 {activeSection === "posts" && (
                     <AdminSkillPosts token={token} />
@@ -323,16 +329,23 @@ function AdminDashboard({ token, onLogout }) {
 
                 {/* ================= REPORTS ================= */}
 
+                {/* Display the Reports management component.
+
+                    The component handles:
+                    - Retrieving community reports
+                    - Dynamic report statistics
+                    - Search and filtering
+                    - Report details
+                    - Original publication snapshots
+                    - Report resolution
+                    - Loading, error and empty states
+
+                    The JWT token is passed to authenticate
+                    administrator requests to the backend.
+                */}
+
                 {activeSection === "reports" && (
-                    <section className="admin-section">
-
-                        <h2>Reports</h2>
-
-                        <p>
-                            Reported content management will appear here.
-                        </p>
-
-                    </section>
+                    <AdminReports token={token} />
                 )}
 
                 {/* ================= CAMPUS INFORMATION ================= */}

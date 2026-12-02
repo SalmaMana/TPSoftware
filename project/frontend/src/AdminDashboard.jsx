@@ -2,6 +2,10 @@
 import { useState, useEffect } from "react";
 import "./AdminDashboard.css";
 
+// Skill Posts management component.
+import AdminSkillPosts from "./components/admin/AdminSkillPosts";
+
+// Existing student management services.
 import {
     getAdminStudents,
     suspendStudent,
@@ -10,6 +14,10 @@ import {
 
 function AdminDashboard({ token, onLogout }) {
 
+    // ==============================
+    // DASHBOARD STATE
+    // ==============================
+
     const [activeSection, setActiveSection] = useState("overview");
 
     const [students, setStudents] = useState([]);
@@ -17,6 +25,7 @@ function AdminDashboard({ token, onLogout }) {
     const [studentError, setStudentError] = useState("");
     const [actionError, setActionError] = useState("");
 
+    // Sidebar navigation.
     const menuItems = [
         { id: "overview", label: "Overview" },
         { id: "students", label: "Students" },
@@ -24,6 +33,10 @@ function AdminDashboard({ token, onLogout }) {
         { id: "reports", label: "Reports" },
         { id: "campus", label: "Campus Info" }
     ];
+
+    // ==============================
+    // STUDENT MANAGEMENT
+    // ==============================
 
     // Retrieve students from the backend.
     async function loadStudents() {
@@ -33,16 +46,18 @@ function AdminDashboard({ token, onLogout }) {
         try {
             const data = await getAdminStudents(token);
             setStudents(data || []);
+
         } catch (error) {
             setStudentError(
                 error.message || "Unable to load students."
             );
+
         } finally {
             setIsLoadingStudents(false);
         }
     }
 
-    // Load students when the Students section is opened.
+    // Load students when the Students section opens.
     useEffect(() => {
         if (activeSection === "students") {
             loadStudents();
@@ -70,20 +85,32 @@ function AdminDashboard({ token, onLogout }) {
         }
     }
 
+    // ==============================
+    // DASHBOARD USER INTERFACE
+    // ==============================
+
     return (
         <div className="admin-container">
 
-            {/* Sidebar */}
+            {/* ================= SIDEBAR ================= */}
+
             <aside className="admin-sidebar">
 
-                <h2 className="admin-logo">CompusConnect</h2>
-                <p className="admin-label">ADMIN PANEL</p>
+                <h2 className="admin-logo">
+                    CompusConnect
+                </h2>
+
+                <p className="admin-label">
+                    ADMIN PANEL
+                </p>
 
                 {menuItems.map((item) => (
                     <button
                         key={item.id}
                         className={`admin-nav-button ${
-                            activeSection === item.id ? "active" : ""
+                            activeSection === item.id
+                                ? "active"
+                                : ""
                         }`}
                         onClick={() => setActiveSection(item.id)}
                     >
@@ -100,7 +127,8 @@ function AdminDashboard({ token, onLogout }) {
 
             </aside>
 
-            {/* Main content */}
+            {/* ================= MAIN CONTENT ================= */}
+
             <main className="admin-main">
 
                 <header className="admin-header">
@@ -108,9 +136,11 @@ function AdminDashboard({ token, onLogout }) {
                     <p>Manage and monitor CompusConnect.</p>
                 </header>
 
-                {/* Overview */}
+                {/* ================= OVERVIEW ================= */}
+
                 {activeSection === "overview" && (
                     <section>
+
                         <h2>Overview</h2>
 
                         <div className="admin-cards">
@@ -136,10 +166,12 @@ function AdminDashboard({ token, onLogout }) {
                             </div>
 
                         </div>
+
                     </section>
                 )}
 
-                {/* Students */}
+                {/* ================= STUDENTS ================= */}
+
                 {activeSection === "students" && (
                     <section className="admin-section">
 
@@ -153,24 +185,37 @@ function AdminDashboard({ token, onLogout }) {
                             onClick={loadStudents}
                             disabled={isLoadingStudents}
                         >
-                            {isLoadingStudents ? "Loading..." : "Refresh Students"}
+                            {isLoadingStudents
+                                ? "Loading..."
+                                : "Refresh Students"}
                         </button>
 
+                        {/* Loading errors */}
                         {studentError && (
-                            <p role="alert" className="admin-error">
+                            <p
+                                role="alert"
+                                className="admin-error"
+                            >
                                 {studentError}
                             </p>
                         )}
 
+                        {/* Action errors */}
                         {actionError && (
-                            <p role="alert" className="admin-error">
+                            <p
+                                role="alert"
+                                className="admin-error"
+                            >
                                 {actionError}
                             </p>
                         )}
 
                         {isLoadingStudents ? (
+
                             <p>Loading student accounts...</p>
+
                         ) : (
+
                             <div className="admin-table-container">
 
                                 <table className="admin-table">
@@ -189,13 +234,20 @@ function AdminDashboard({ token, onLogout }) {
                                     <tbody>
 
                                         {students.map((student) => (
+
                                             <tr key={student.userId}>
 
-                                                <td>{student.userId}</td>
+                                                <td>
+                                                    {student.userId}
+                                                </td>
 
-                                                <td>{student.fullName}</td>
+                                                <td>
+                                                    {student.fullName}
+                                                </td>
 
-                                                <td>{student.email}</td>
+                                                <td>
+                                                    {student.email}
+                                                </td>
 
                                                 <td>
                                                     {student.administrator
@@ -210,9 +262,15 @@ function AdminDashboard({ token, onLogout }) {
                                                 </td>
 
                                                 <td>
+
                                                     {student.administrator ? (
-                                                        <span>Protected admin account</span>
+
+                                                        <span>
+                                                            Protected admin account
+                                                        </span>
+
                                                     ) : (
+
                                                         <button
                                                             onClick={() =>
                                                                 handleStudentStatus(student)
@@ -222,55 +280,77 @@ function AdminDashboard({ token, onLogout }) {
                                                                 ? "Reactivate"
                                                                 : "Suspend"}
                                                         </button>
+
                                                     )}
+
                                                 </td>
 
                                             </tr>
+
                                         ))}
 
-                                        {students.length === 0 && !studentError && (
-                                            <tr>
-                                                <td colSpan="6">
-                                                    No students found.
-                                                </td>
-                                            </tr>
-                                        )}
+                                        {students.length === 0 &&
+                                            !studentError && (
+
+                                                <tr>
+                                                    <td colSpan="6">
+                                                        No students found.
+                                                    </td>
+                                                </tr>
+
+                                            )}
 
                                     </tbody>
 
                                 </table>
 
                             </div>
+
                         )}
 
                     </section>
                 )}
 
-                {/* Skill Posts */}
+                {/* ================= SKILL POSTS ================= */}
+
+                {/* Display our new Skill Posts component.
+                    Pass the administrator's JWT token so
+                    that authenticated API requests can be made. */}
+
                 {activeSection === "posts" && (
-                    <section className="admin-section">
-                        <h2>Skill Posts</h2>
-                        <p>Skill post moderation will appear here.</p>
-                    </section>
+                    <AdminSkillPosts token={token} />
                 )}
 
-                {/* Reports */}
+                {/* ================= REPORTS ================= */}
+
                 {activeSection === "reports" && (
                     <section className="admin-section">
+
                         <h2>Reports</h2>
-                        <p>Reported content management will appear here.</p>
+
+                        <p>
+                            Reported content management will appear here.
+                        </p>
+
                     </section>
                 )}
 
-                {/* Campus Information */}
+                {/* ================= CAMPUS INFORMATION ================= */}
+
                 {activeSection === "campus" && (
                     <section className="admin-section">
+
                         <h2>Campus Information</h2>
-                        <p>Campus resource management will appear here.</p>
+
+                        <p>
+                            Campus resource management will appear here.
+                        </p>
+
                     </section>
                 )}
 
             </main>
+
         </div>
     );
 }

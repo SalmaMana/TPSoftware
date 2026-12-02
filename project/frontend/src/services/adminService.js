@@ -40,3 +40,11 @@ export async function getAdminPosts(token) {
         token
     });
 }
+
+// Delete an inappropriate skill post.
+export async function deleteAdminPost(token, postId) {
+    return apiRequest(`/api/admin/posts/${postId}`, {
+        method: "DELETE",
+        token
+    });
+}

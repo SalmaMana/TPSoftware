@@ -1,3 +1,4 @@
+
 package ma.um6p.compusconnect;
 
 public class StudentProfileResponse {
@@ -9,16 +10,26 @@ public class StudentProfileResponse {
     private String major;
     private Double averageRating;
 
+    // Indicates whether the student is an administrator.
+    private boolean administrator;
+
     // Constructor
-    public StudentProfileResponse(Long userId, String fullName,
-                                  String email, String universityId,
-                                  String major, Double averageRating) {
+    public StudentProfileResponse(
+            Long userId,
+            String fullName,
+            String email,
+            String universityId,
+            String major,
+            Double averageRating,
+            boolean administrator) {
+
         this.userId = userId;
         this.fullName = fullName;
         this.email = email;
         this.universityId = universityId;
         this.major = major;
         this.averageRating = averageRating;
+        this.administrator = administrator;
     }
 
     // Getters
@@ -44,5 +55,9 @@ public class StudentProfileResponse {
 
     public Double getAverageRating() {
         return averageRating;
+    }
+
+    public boolean isAdministrator() {
+        return administrator;
     }
 }

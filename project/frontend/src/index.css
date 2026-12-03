@@ -1,27 +1,198 @@
 
-/* Global reset */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/playfair-display";
+
+/* =========================================
+   COMPUSCONNECT — DESIGN SYSTEM
+========================================= */
+
+:root {
+    /* Signature palette */
+    --cc-forest: #142c26;
+    --cc-forest-dark: #0c201b;
+    --cc-emerald: #246357;
+    --cc-gold: #c6a66b;
+    --cc-gold-dark: #806437;
+    --cc-ivory: #f6f3eb;
+    --cc-limestone: #d8c8ad;
+    --cc-sage: #738477;
+    --cc-ink: #19231f;
+
+    /* Supporting colors */
+    --cc-white: #ffffff;
+    --cc-surface: #fcfaf6;
+    --cc-muted: #64736a;
+    --cc-border: #e4ded2;
+    --cc-success: #246357;
+    --cc-danger: #b33b3b;
+
+    /* Typography */
+    --cc-font-body: "Manrope Variable", sans-serif;
+    --cc-font-heading: "Playfair Display Variable", Georgia, serif;
+
+    /* Shapes */
+    --cc-radius-small: 6px;
+    --cc-radius-medium: 12px;
+    --cc-radius-large: 24px;
+
+    /* Shadows */
+    --cc-shadow-small:
+        0 4px 16px rgba(20, 44, 38, 0.05);
+
+    --cc-shadow-medium:
+        0 12px 35px rgba(20, 44, 38, 0.08);
+
+    --cc-shadow-large:
+        0 24px 70px rgba(20, 44, 38, 0.15);
+
+    /* Motion */
+    --cc-transition: 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    color-scheme: light;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
 }
 
-/* Base page styles */
+/* =========================================
+   GLOBAL RESET
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 110px;
+}
+
 body {
-  min-width: 320px;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
-  background-color: #f8fafc;
-  color: #1e293b;
+    min-width: 320px;
+    min-height: 100vh;
+
+    font-family: var(--cc-font-body);
+    background-color: var(--cc-ivory);
+    color: var(--cc-ink);
+
+    font-size: 15px;
+    line-height: 1.65;
 }
 
 #root {
-  min-height: 100vh;
+    min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
 }
 
 a {
-  color: inherit;
+    color: inherit;
 }
-html {
-  scroll-behavior: smooth;
+
+img {
+    max-width: 100%;
+}
+
+::selection {
+    background: var(--cc-gold);
+    color: var(--cc-forest-dark);
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+:focus-visible {
+    outline: 2px solid var(--cc-gold-dark);
+    outline-offset: 4px;
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--cc-ivory);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #b7bfb4;
+    border: 2px solid var(--cc-ivory);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--cc-sage);
+}
+
+/* =========================================
+   SHARED DESIGN UTILITIES
+========================================= */
+
+.cc-editorial-heading {
+    font-family: var(--cc-font-heading);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+}
+
+.cc-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+
+    color: var(--cc-gold-dark);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+.cc-eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    background: currentColor;
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }

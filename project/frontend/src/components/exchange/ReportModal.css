@@ -468,3 +468,246 @@
         transition: none;
     }
 }
+
+/* ==========================================
+   PREMIUM REPORTING THEME
+========================================== */
+
+.report-overlay {
+    z-index: 1900;
+
+    background: rgba(12, 32, 27, 0.75);
+    backdrop-filter: blur(8px);
+}
+
+.report-modal {
+    background: var(--cc-surface);
+
+    border: 1px solid var(--cc-border);
+    border-radius: 18px;
+
+    font-family: var(--cc-font-body);
+    box-shadow: var(--cc-shadow-large);
+}
+
+/* Header */
+
+.report-header {
+    background: var(--cc-forest);
+
+    padding: 26px;
+
+    border-bottom: 1px solid var(--cc-gold);
+}
+
+.report-header-icon {
+    background: rgba(198, 166, 107, 0.08);
+    color: var(--cc-gold);
+
+    border: 1px solid var(--cc-gold);
+    border-radius: 10px;
+}
+
+.report-heading h3 {
+    color: var(--cc-ivory);
+
+    font-family: var(--cc-font-heading);
+    font-size: 25px;
+    font-weight: 400;
+}
+
+.report-heading p {
+    color: #b9c9be;
+
+    font-size: 12px;
+}
+
+.report-close {
+    color: var(--cc-ivory);
+
+    border: 1px solid rgba(198, 166, 107, 0.35);
+    border-radius: 50%;
+}
+
+.report-close:hover:not(:disabled) {
+    background: var(--cc-gold);
+    color: var(--cc-forest);
+}
+
+/* Report form */
+
+.report-form {
+    padding: 28px;
+}
+
+.report-target {
+    background: var(--cc-ivory);
+
+    border: 1px solid var(--cc-border);
+    border-left: 3px solid var(--cc-gold);
+
+    border-radius: 8px;
+}
+
+.report-target span {
+    color: var(--cc-gold-dark);
+}
+
+.report-target strong {
+    color: var(--cc-forest);
+
+    font-family: var(--cc-font-heading);
+    font-size: 22px;
+    font-weight: 500;
+}
+
+.report-target p {
+    color: var(--cc-muted);
+}
+
+.report-field label {
+    color: var(--cc-forest);
+
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.report-field label small {
+    color: var(--cc-muted);
+}
+
+.report-field select,
+.report-field textarea {
+    background: var(--cc-white);
+    color: var(--cc-ink);
+
+    border: 1px solid var(--cc-border);
+    border-radius: 7px;
+
+    font-family: var(--cc-font-body);
+    font-size: 13px;
+}
+
+.report-field select:focus,
+.report-field textarea:focus {
+    border-color: var(--cc-gold-dark);
+
+    box-shadow:
+        0 0 0 3px rgba(198, 166, 107, 0.12);
+}
+
+.report-field select:disabled,
+.report-field textarea:disabled {
+    background: var(--cc-ivory);
+}
+
+.report-counter {
+    color: var(--cc-muted);
+}
+
+/* Moderation notice */
+
+.report-notice {
+    background: #eee6d6;
+    color: var(--cc-forest);
+
+    border: 1px solid #dfd2b8;
+    border-radius: 8px;
+}
+
+.report-notice span {
+    color: var(--cc-gold-dark);
+}
+
+/* Buttons */
+
+.report-actions {
+    border-top-color: var(--cc-border);
+}
+
+.report-modal .report-cancel-button {
+    background: var(--cc-white);
+    color: var(--cc-forest);
+
+    border: 1px solid var(--cc-border);
+    border-radius: 6px;
+
+    font-size: 13px;
+}
+
+.report-modal .report-cancel-button:hover:not(:disabled) {
+    background: var(--cc-ivory);
+    border-color: var(--cc-gold);
+}
+
+.report-submit-button {
+    background: var(--cc-danger);
+    color: white;
+
+    border: 1px solid var(--cc-danger);
+    border-radius: 6px;
+
+    font-size: 13px;
+}
+
+.report-submit-button:hover:not(:disabled) {
+    background: #922f2f;
+    border-color: #922f2f;
+}
+
+/* Successful submission */
+
+.report-success {
+    background: var(--cc-surface);
+}
+
+.report-success-icon {
+    background: var(--cc-forest);
+    color: var(--cc-gold);
+
+    border: 6px solid #e5dfd1;
+}
+
+.report-success h3 {
+    color: var(--cc-forest);
+
+    font-family: var(--cc-font-heading);
+    font-size: 28px;
+    font-weight: 400;
+}
+
+.report-success p {
+    color: var(--cc-muted);
+}
+
+.report-done-button {
+    background: var(--cc-forest);
+    color: var(--cc-ivory);
+
+    border: 1px solid var(--cc-forest);
+    border-radius: 6px;
+}
+
+.report-done-button:hover {
+    background: var(--cc-emerald);
+}
+
+.report-modal button:focus-visible {
+    outline: 2px solid var(--cc-gold);
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+
+    .report-header {
+        padding: 18px;
+    }
+
+    .report-heading h3 {
+        font-size: 21px;
+    }
+
+    .report-form {
+        padding: 20px;
+    }
+}

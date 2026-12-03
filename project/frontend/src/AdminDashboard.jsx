@@ -1,6 +1,17 @@
-
+﻿
 import { useState, useEffect } from "react";
 import "./AdminDashboard.css";
+import "./PremiumAdmin.css";
+
+import {
+    Landmark,
+    LayoutDashboard,
+    UsersRound,
+    BookOpen,
+    ShieldCheck,
+    MapPin,
+    LogOut
+} from "lucide-react";
 
 // Administration components.
 import AdminOverview from "./components/admin/AdminOverview";
@@ -31,11 +42,11 @@ function AdminDashboard({ token, onLogout }) {
 
     // Sidebar navigation.
     const menuItems = [
-        { id: "overview", label: "Overview" },
-        { id: "students", label: "Students" },
-        { id: "posts", label: "Skill Posts" },
-        { id: "reports", label: "Reports" },
-        { id: "campus", label: "Campus Info" }
+        { id: "overview", label: "Overview", icon: LayoutDashboard },
+        { id: "students", label: "Students", icon: UsersRound },
+        { id: "posts", label: "Publications", icon: BookOpen },
+        { id: "reports", label: "Reports", icon: ShieldCheck },
+        { id: "campus", label: "Campus resources", icon: MapPin }
     ];
 
 
@@ -144,7 +155,7 @@ function AdminDashboard({ token, onLogout }) {
 
     return (
 
-        <div className="admin-container">
+        <div className="admin-container premium-admin">
 
             {/* =====================================
                 SIDEBAR NAVIGATION
@@ -152,13 +163,23 @@ function AdminDashboard({ token, onLogout }) {
 
             <aside className="admin-sidebar">
 
-                <h2 className="admin-logo">
-                    CompusConnect
-                </h2>
+                <div className="premium-admin-brand">
 
-                <p className="admin-label">
-                    ADMIN PANEL
-                </p>
+    <Landmark size={35} strokeWidth={1.2} />
+
+    <h2 className="admin-logo">
+        CompusConnect.
+    </h2>
+
+    <p className="admin-label">
+        ADMINISTRATION
+    </p>
+
+</div>
+
+<div className="premium-admin-menu-label">
+    WORKSPACE
+</div>
 
                 {menuItems.map((item) => (
 
@@ -174,17 +195,17 @@ function AdminDashboard({ token, onLogout }) {
                         }
                     >
 
-                        {item.label}
+                        <item.icon size={19} strokeWidth={1.5} /> {item.label}
 
                     </button>
 
                 ))}
 
                 <button
-                    className="admin-nav-button"
+                    className="admin-nav-button premium-admin-logout"
                     onClick={onLogout}
                 >
-                    Log Out
+                    <LogOut size={18} strokeWidth={1.5} /> Log out
                 </button>
 
             </aside>
@@ -198,7 +219,28 @@ function AdminDashboard({ token, onLogout }) {
 
                 <header className="admin-header">
 
-                    <h1>Admin Dashboard</h1>
+                    <div className="premium-admin-header-top">
+    <span className="cc-eyebrow">
+        COMPUSCONNECT / MANAGEMENT CONSOLE
+    </span>
+
+    <span className="premium-admin-role">
+        <ShieldCheck size={15} />
+        Administrator
+    </span>
+</div>
+
+<h1>
+    {activeSection === "overview"
+        ? "Campus overview."
+        : activeSection === "students"
+            ? "Student management."
+            : activeSection === "posts"
+                ? "Publication moderation."
+                : activeSection === "reports"
+                    ? "Community safety."
+                    : "Campus resources."}
+</h1>
 
                     <p>
                         Manage and monitor CompusConnect.
@@ -340,9 +382,13 @@ function AdminDashboard({ token, onLogout }) {
 
                                                 <td>
 
-                                                    {student.suspended
-                                                        ? "Suspended"
-                                                        : "Active"}
+                                                    <span className={
+    student.suspended
+        ? "premium-student-status suspended"
+        : "premium-student-status active"
+}>
+    {student.suspended ? "Suspended" : "Active"}
+</span>
 
                                                 </td>
 
@@ -360,7 +406,7 @@ function AdminDashboard({ token, onLogout }) {
                                                     ) : (
 
                                                         <button
-                                                            onClick={() =>
+                                                            className={student.suspended ? "premium-activate-button" : "premium-suspend-button"} onClick={() =>
                                                                 handleStudentStatus(
                                                                     student
                                                                 )
@@ -451,3 +497,4 @@ function AdminDashboard({ token, onLogout }) {
 }
 
 export default AdminDashboard;
+

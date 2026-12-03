@@ -1,0 +1,806 @@
+
+/* ==========================================
+   COMPUSCONNECT — PREMIUM APP
+========================================== */
+
+.app {
+    overflow-x: clip;
+
+    background: var(--cc-ivory);
+    color: var(--cc-ink);
+
+    font-family: var(--cc-font-body);
+}
+
+/* ==========================================
+   OUR PHILOSOPHY
+========================================== */
+
+.premium-about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+
+    gap: clamp(40px, 8vw, 120px);
+
+    padding: 110px 8%;
+
+    background: var(--cc-ivory);
+    border-top: 1px solid var(--cc-border);
+}
+
+.premium-about-content {
+    min-width: 0;
+}
+
+.premium-about-content h2 {
+    margin-top: 25px;
+
+    color: var(--cc-forest);
+
+    font-family: var(--cc-font-heading);
+    font-size: clamp(42px, 5vw, 78px);
+    font-weight: 400;
+
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+}
+
+.premium-about-content h2 em {
+    display: block;
+
+    color: var(--cc-gold-dark);
+    font-weight: 400;
+}
+
+.premium-about-divider {
+    width: 65px;
+    height: 1px;
+
+    margin: 28px 0;
+
+    background: var(--cc-gold);
+}
+
+.premium-about-content p {
+    max-width: 520px;
+    margin-bottom: 17px;
+
+    color: var(--cc-muted);
+
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.premium-about-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-top: 20px;
+    padding-bottom: 8px;
+
+    color: var(--cc-forest);
+    border-bottom: 1px solid var(--cc-gold);
+
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 750;
+
+    transition: var(--cc-transition);
+}
+
+.premium-about-link:hover {
+    color: var(--cc-gold-dark);
+}
+
+/* ==========================================
+   OUR THREE VALUES
+========================================== */
+
+.premium-about-values {
+    display: flex;
+    flex-direction: column;
+}
+
+.premium-value {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    align-items: start;
+    gap: 20px;
+
+    padding: 32px 0;
+
+    border-bottom: 1px solid var(--cc-border);
+}
+
+.premium-value:first-child {
+    border-top: 1px solid var(--cc-border);
+}
+
+.premium-value-icon {
+    display: grid;
+    place-items: center;
+
+    width: 58px;
+    height: 58px;
+
+    background: #e6ece4;
+    color: var(--cc-forest);
+
+    border-radius: 50%;
+}
+
+.premium-value span {
+    color: var(--cc-gold-dark);
+
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+}
+
+.premium-value h3 {
+    margin: 10px 0;
+
+    color: var(--cc-forest);
+
+    font-family: var(--cc-font-heading);
+    font-size: clamp(24px, 2.4vw, 34px);
+    font-weight: 500;
+}
+
+.premium-value p {
+    color: var(--cc-muted);
+
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* ==========================================
+   PREMIUM ACCOUNT CONTAINER
+========================================== */
+
+.premium-account-section {
+    padding: 25px 7% 100px;
+
+    background: var(--cc-ivory);
+}
+
+.premium-account {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    max-width: 1450px;
+    min-height: 580px;
+
+    margin: 0 auto;
+
+    background: var(--cc-surface);
+
+    border: 1px solid var(--cc-border);
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    box-shadow: var(--cc-shadow-medium);
+}
+
+/* ==========================================
+   ACCOUNT EDITORIAL PANEL
+========================================== */
+
+.premium-account-intro {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+
+    padding: clamp(35px, 5vw, 75px);
+
+    background:
+        radial-gradient(
+            ellipse at top left,
+            #29483b,
+            transparent 60%
+        ),
+        var(--cc-forest-dark);
+
+    color: var(--cc-ivory);
+}
+
+.premium-account-intro::before {
+    content: "";
+
+    position: absolute;
+    z-index: -1;
+
+    width: 600px;
+    height: 600px;
+
+    top: -450px;
+    right: -200px;
+
+    border: 1px solid rgba(198, 166, 107, 0.2);
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 0 25px rgba(198, 166, 107, 0.03),
+        0 0 0 50px rgba(198, 166, 107, 0.03);
+}
+
+.premium-account-brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    margin-bottom: 38px;
+}
+
+.premium-account-brand svg {
+    color: var(--cc-gold);
+}
+
+.premium-account-brand span {
+    color: var(--cc-ivory);
+
+    font-family: var(--cc-font-heading);
+    font-size: 24px;
+}
+
+.premium-account-eyebrow {
+    color: var(--cc-gold);
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.23em;
+}
+
+.premium-account-intro h2 {
+    margin: 22px 0;
+
+    color: var(--cc-ivory);
+
+    font-family: var(--cc-font-heading);
+    font-size: clamp(40px, 4vw, 68px);
+    font-weight: 400;
+
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+}
+
+.premium-account-intro h2 em {
+    display: block;
+
+    color: var(--cc-gold);
+    font-weight: 400;
+}
+
+.premium-account-intro > p {
+    max-width: 420px;
+
+    color: #bdcbc1;
+
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+/* ==========================================
+   CAMPUS PHOTOGRAPH
+========================================== */
+
+.premium-account-image {
+    position: relative;
+
+    width: 100%;
+    height: 210px;
+
+    margin-top: 30px;
+
+    border: 1px solid rgba(198, 166, 107, 0.35);
+    border-radius: 12px;
+
+    overflow: hidden;
+}
+
+.premium-account-image img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    transition: transform 800ms ease;
+}
+
+.premium-account-image:hover img {
+    transform: scale(1.04);
+}
+
+.premium-account-image-label {
+    position: absolute;
+
+    bottom: 12px;
+    left: 12px;
+
+    padding: 8px 12px;
+
+    color: var(--cc-gold);
+    background: rgba(12, 32, 27, 0.85);
+
+    border: 1px solid rgba(198, 166, 107, 0.3);
+    border-radius: 4px;
+
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+}
+
+.premium-account-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 25px;
+
+    color: #b9c9be;
+    font-size: 11px;
+}
+
+.premium-account-note svg {
+    color: var(--cc-gold);
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   LOGIN FORM PANEL
+========================================== */
+
+.premium-account-form {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    min-width: 0;
+
+    padding: clamp(35px, 5vw, 80px);
+}
+
+.premium-account-form h2 {
+    margin: 24px 0 17px;
+
+    color: var(--cc-forest);
+
+    font-family: var(--cc-font-heading);
+    font-size: clamp(34px, 3.5vw, 51px);
+    font-weight: 400;
+
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+}
+
+.premium-account-form > p {
+    color: var(--cc-muted);
+
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.premium-account-form form {
+    display: flex;
+    flex-direction: column;
+    gap: 23px;
+
+    margin-top: 35px;
+}
+
+/* ==========================================
+   INPUT FIELDS
+========================================== */
+
+.premium-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.premium-form-field label {
+    color: var(--cc-forest);
+
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.premium-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    width: 100%;
+    min-height: 56px;
+
+    padding: 0 16px;
+
+    background: var(--cc-white);
+
+    border: 1px solid var(--cc-border);
+    border-radius: 7px;
+
+    transition: var(--cc-transition);
+}
+
+.premium-input-wrapper > svg {
+    color: var(--cc-gold-dark);
+    flex-shrink: 0;
+}
+
+.premium-input-wrapper:focus-within {
+    border-color: var(--cc-gold-dark);
+
+    box-shadow:
+        0 0 0 3px rgba(198, 166, 107, 0.12);
+}
+
+.premium-input-wrapper input {
+    flex: 1;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 16px 0;
+
+    color: var(--cc-ink);
+    background: transparent;
+
+    border: none;
+    outline: none;
+
+    font-family: var(--cc-font-body);
+    font-size: 14px;
+}
+
+.premium-input-wrapper input:focus-visible {
+    outline: none;
+}
+
+.premium-input-wrapper input::placeholder {
+    color: var(--cc-muted);
+}
+
+.premium-password-toggle {
+    display: grid;
+    place-items: center;
+
+    padding: 4px;
+
+    background: transparent;
+    color: var(--cc-gold-dark);
+
+    border: none;
+}
+
+.premium-password-toggle:hover {
+    color: var(--cc-forest);
+}
+
+/* ==========================================
+   LOGIN BUTTON
+========================================== */
+
+.premium-login-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    width: 100%;
+    min-height: 56px;
+
+    padding: 15px 20px;
+
+    background: var(--cc-forest);
+    color: var(--cc-ivory);
+
+    border: 1px solid var(--cc-forest);
+    border-radius: 7px;
+
+    text-decoration: none;
+    font-family: var(--cc-font-body);
+    font-size: 13px;
+    font-weight: 750;
+
+    transition: var(--cc-transition);
+}
+
+.premium-login-button svg {
+    color: var(--cc-gold);
+    flex-shrink: 0;
+}
+
+.premium-login-button:not(:disabled):hover {
+    background: var(--cc-emerald);
+    transform: translateY(-2px);
+}
+
+.premium-login-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.premium-login-error {
+    padding: 13px 16px;
+
+    color: var(--cc-danger);
+    background: #fff3f3;
+
+    border: 1px solid #ebcaca;
+    border-radius: 7px;
+
+    font-size: 12px;
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+}
+
+.premium-login-footer {
+    margin-top: 35px;
+    padding-top: 22px;
+
+    color: var(--cc-muted);
+
+    border-top: 1px solid var(--cc-border);
+
+    font-size: 11px;
+    text-align: center;
+}
+
+/* ==========================================
+   AUTHENTICATED STUDENT EXPERIENCE
+========================================== */
+
+.premium-account-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.premium-account-avatar {
+    display: grid;
+    place-items: center;
+
+    width: 84px;
+    height: 84px;
+
+    margin-bottom: 30px;
+
+    background: var(--cc-forest);
+    color: var(--cc-gold);
+
+    border: 1px solid var(--cc-gold);
+    border-radius: 50%;
+
+    font-family: var(--cc-font-heading);
+    font-size: 33px;
+}
+
+.premium-account-welcome h2 em {
+    display: block;
+
+    color: var(--cc-gold-dark);
+    font-weight: 400;
+
+    overflow-wrap: anywhere;
+}
+
+.premium-account-welcome > p {
+    color: var(--cc-muted);
+
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.premium-account-welcome .premium-login-button {
+    margin-top: 30px;
+}
+
+.premium-account-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    width: 100%;
+
+    margin-top: 12px;
+    padding: 15px 20px;
+
+    background: transparent;
+    color: var(--cc-forest);
+
+    border: 1px solid var(--cc-gold);
+    border-radius: 7px;
+
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+
+    transition: var(--cc-transition);
+}
+
+.premium-account-secondary:hover {
+    background: #ede5d4;
+}
+
+.premium-logout-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 25px;
+    padding: 9px 0;
+
+    color: var(--cc-muted);
+    background: transparent;
+
+    border: none;
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.premium-logout-button:hover {
+    color: var(--cc-danger);
+}
+
+/* ==========================================
+   LOADING STATE
+========================================== */
+
+.premium-account-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+
+    color: var(--cc-muted);
+    text-align: center;
+
+    font-size: 14px;
+}
+
+.premium-account-loading svg {
+    color: var(--cc-gold-dark);
+}
+
+.premium-login-spinner {
+    animation: premiumLoginSpin 1s linear infinite;
+}
+
+@keyframes premiumLoginSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ==========================================
+   BACK TO TOP
+========================================== */
+
+.app .back-to-top {
+    background: var(--cc-forest);
+    color: var(--cc-gold);
+
+    border: 1px solid var(--cc-gold);
+}
+
+.app .back-to-top:hover {
+    background: var(--cc-emerald);
+}
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+.premium-account button:focus-visible,
+.premium-account a:focus-visible,
+.premium-about a:focus-visible {
+    outline: 2px solid var(--cc-gold-dark);
+    outline-offset: 4px;
+}
+
+/* ==========================================
+   TABLET RESPONSIVENESS
+========================================== */
+
+@media (max-width: 1000px) {
+
+    .premium-about {
+        padding: 80px 6%;
+        gap: 40px;
+    }
+
+    .premium-account-section {
+        padding: 20px 5% 75px;
+    }
+
+    .premium-account-intro {
+        padding: 35px;
+    }
+
+    .premium-account-form {
+        padding: 35px;
+    }
+}
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+========================================== */
+
+@media (max-width: 760px) {
+
+    .premium-about {
+        grid-template-columns: 1fr;
+
+        padding: 65px 5%;
+        gap: 35px;
+    }
+
+    .premium-about-content h2 {
+        font-size: clamp(40px, 9vw, 65px);
+    }
+
+    .premium-value {
+        grid-template-columns: 50px 1fr;
+        gap: 15px;
+
+        padding: 25px 0;
+    }
+
+    .premium-value-icon {
+        width: 46px;
+        height: 46px;
+    }
+
+    .premium-account {
+        grid-template-columns: 1fr;
+
+        border-radius: 14px;
+    }
+
+    .premium-account-intro {
+        padding: 35px 25px;
+    }
+
+    .premium-account-form {
+        padding: 40px 25px;
+    }
+
+    .premium-account-image {
+        height: 190px;
+    }
+
+    .premium-account-brand {
+        margin-bottom: 25px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .premium-login-spinner {
+        animation: none;
+    }
+
+    .premium-account-image img {
+        transition: none;
+    }
+
+    .premium-account-image:hover img {
+        transform: none;
+    }
+}

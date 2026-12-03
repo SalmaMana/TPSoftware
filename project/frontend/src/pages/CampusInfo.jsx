@@ -1,7 +1,28 @@
 
-import { useEffect, useState } from "react";
-import CampusInfoCard from "../components/CampusInfoCard";
+import { useEffect, useState, useRef } from "react";
+
+import {
+    Search,
+    X,
+    Heart,
+    Compass,
+    MapPin,
+    Clock3,
+    ArrowUpRight,
+    RefreshCw,
+    AlertCircle,
+    Phone,
+    Globe,
+    LayoutGrid
+} from "lucide-react";
+
+import CampusInfoCard, {
+    CAMPUS_CATEGORIES
+} from "../components/CampusInfoCard";
+
 import { getAllCampusInfo } from "../services/campusInfoService";
+
+import "./CampusInfo.css";
 
 const CATEGORIES = [
     "ALL",
@@ -12,44 +33,71 @@ const CATEGORIES = [
     "SPORT",
     "HEALTH",
     "EVENTS",
-    "OTHER",
+    "OTHER"
 ];
 
 function formatCategory(category) {
-    if (category === "ALL") return "All";
+    if (category === "ALL") return "All resources";
 
-    return category
-        .split("_")
-        .map(
-            (word) =>
-                word.charAt(0) + word.slice(1).toLowerCase()
-        )
-        .join(" ");
+    return (
+        CAMPUS_CATEGORIES[category]?.label ||
+        "Other resources"
+    );
+}
+
+// Only allow normal website links.
+function getSafeWebsite(value) {
+    if (!value) return null;
+
+    try {
+        const url = new URL(value);
+
+        if (
+            url.protocol === "https:" ||
+            url.protocol === "http:"
+        ) {
+            return url.href;
+        }
+    } catch {
+        return null;
+    }
+
+    return null;
 }
 
 function CampusInfo() {
+
     const [campusItems, setCampusItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    const [selectedCategory, setSelectedCategory] = useState("ALL");
+    const [selectedCategory, setSelectedCategory] =
+        useState("ALL");
+
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedItem, setSelectedItem] = useState(null);
 
+    const modalRef = useRef(null);
+
+    // Preserve the existing saved favorites.
     const [favorites, setFavorites] = useState(() => {
         try {
-            const saved = localStorage.getItem("campusFavorites");
+            const saved =
+                localStorage.getItem("campusFavorites");
+
             const parsed = saved ? JSON.parse(saved) : [];
 
             return Array.isArray(parsed) ? parsed : [];
+
         } catch {
             return [];
         }
     });
 
-    const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+    const [showFavoritesOnly, setShowFavoritesOnly] =
+        useState(false);
 
-    // Load campus information from the backend.
+    // Retrieve real campus resources from the backend.
     async function loadCampusInfo() {
         setLoading(true);
         setError("");
@@ -58,14 +106,19 @@ function CampusInfo() {
             const data = await getAllCampusInfo();
 
             if (!Array.isArray(data)) {
-                throw new Error("The server returned an invalid campus information list.");
+                throw new Error(
+                    "The server returned an invalid campus information list."
+                );
             }
 
             setCampusItems(data);
+
         } catch (err) {
             setError(
-                err.message || "Unable to load campus information."
+                err.message ||
+                "Unable to load campus information."
             );
+
         } finally {
             setLoading(false);
         }
@@ -75,7 +128,7 @@ function CampusInfo() {
         loadCampusInfo();
     }, []);
 
-    // Save favorites whenever they change.
+    // Persist favorites locally.
     useEffect(() => {
         try {
             localStorage.setItem(
@@ -87,47 +140,50 @@ function CampusInfo() {
         }
     }, [favorites]);
 
-    // Compare IDs consistently, even if one is a number and the other a string.
     function isFavorite(itemId) {
         return favorites.some(
-            (favoriteId) => String(favoriteId) === String(itemId)
+            id => String(id) === String(itemId)
         );
     }
 
     function toggleFavorite(itemId) {
-        setFavorites((previousFavorites) => {
-            const alreadyFavorite = previousFavorites.some(
-                (id) => String(id) === String(itemId)
+        setFavorites(previous => {
+
+            const exists = previous.some(
+                id => String(id) === String(itemId)
             );
 
-            if (alreadyFavorite) {
-                return previousFavorites.filter(
-                    (id) => String(id) !== String(itemId)
+            if (exists) {
+                return previous.filter(
+                    id => String(id) !== String(itemId)
                 );
             }
 
-            return [...previousFavorites, itemId];
+            return [...previous, itemId];
         });
     }
 
-    // Filter campus resources.
-    const filteredItems = campusItems.filter((item) => {
-        const title = String(item.title || "");
-        const description = String(item.description || "");
-        const location = String(item.location || "");
-        const category = String(item.category || "");
+    // Preserve category, text and favorite filtering.
+    const filteredItems = campusItems.filter(item => {
 
         const search = searchTerm.trim().toLowerCase();
 
+        const searchableText = [
+            item.title,
+            item.description,
+            item.location,
+            formatCategory(item.category)
+        ]
+            .map(value => String(value || ""))
+            .join(" ")
+            .toLowerCase();
+
         const matchesCategory =
             selectedCategory === "ALL" ||
-            category === selectedCategory;
+            item.category === selectedCategory;
 
         const matchesSearch =
-            !search ||
-            title.toLowerCase().includes(search) ||
-            description.toLowerCase().includes(search) ||
-            location.toLowerCase().includes(search);
+            !search || searchableText.includes(search);
 
         const matchesFavorites =
             !showFavoritesOnly || isFavorite(item.id);
@@ -139,26 +195,9 @@ function CampusInfo() {
         );
     });
 
-    // Close the details modal with Escape.
-    useEffect(() => {
-        if (!selectedItem) return;
-
-        function handleKeyDown(event) {
-            if (event.key === "Escape") {
-                setSelectedItem(null);
-            }
-        }
-
-        document.addEventListener("keydown", handleKeyDown);
-
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-
-        return () => {
-            document.removeEventListener("keydown", handleKeyDown);
-            document.body.style.overflow = previousOverflow;
-        };
-    }, [selectedItem]);
+    const favoriteCount = campusItems.filter(
+        item => isFavorite(item.id)
+    ).length;
 
     function clearFilters() {
         setSelectedCategory("ALL");
@@ -166,236 +205,587 @@ function CampusInfo() {
         setShowFavoritesOnly(false);
     }
 
-    if (loading) {
-        return (
-            <section id="campus" className="campus-section">
-                <h2>Explore Your Campus</h2>
-                <p role="status">Loading campus information...</p>
-            </section>
+    // Manage keyboard accessibility and modal scrolling.
+    useEffect(() => {
+        if (!selectedItem) return;
+
+        const previousFocus = document.activeElement;
+        const previousOverflow = document.body.style.overflow;
+
+        document.body.style.overflow = "hidden";
+
+        modalRef.current?.querySelector("button")?.focus();
+
+        function handleKeyDown(event) {
+
+            if (event.key === "Escape") {
+                setSelectedItem(null);
+                return;
+            }
+
+            // Keep keyboard focus inside the open dialog.
+            if (event.key === "Tab") {
+
+                const focusable =
+                    modalRef.current?.querySelectorAll(
+                        'button, a[href], input, select, textarea, [tabindex="0"]'
+                    );
+
+                if (!focusable?.length) return;
+
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+
+                if (
+                    event.shiftKey &&
+                    document.activeElement === first
+                ) {
+                    event.preventDefault();
+                    last.focus();
+
+                } else if (
+                    !event.shiftKey &&
+                    document.activeElement === last
+                ) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+        }
+
+        document.addEventListener(
+            "keydown",
+            handleKeyDown
         );
-    }
 
-    if (error) {
-        return (
-            <section id="campus" className="campus-section">
-                <h2>Explore Your Campus</h2>
+        return () => {
+            document.removeEventListener(
+                "keydown",
+                handleKeyDown
+            );
 
-                <p className="no-results" role="alert">
-                    {error}
-                </p>
+            document.body.style.overflow =
+                previousOverflow;
 
-                <button
-                    className="modal-action"
-                    onClick={loadCampusInfo}
-                >
-                    Try Again
-                </button>
-            </section>
-        );
-    }
+            previousFocus?.focus();
+        };
+
+    }, [selectedItem]);
+
+    const modalCategory = selectedItem
+        ? CAMPUS_CATEGORIES[selectedItem.category] ||
+          CAMPUS_CATEGORIES.OTHER
+        : null;
+
+    const ModalIcon = modalCategory?.icon || Compass;
+
+    const website = getSafeWebsite(
+        selectedItem?.websiteUrl
+    );
 
     return (
-        <section id="campus" className="campus-section">
-            <h2>Explore Your Campus</h2>
+        <section
+            id="campus"
+            className="campus-collection"
+        >
 
-            <p>
-                Discover the services, facilities, and resources
-                available at your university.
-            </p>
+            {/* Editorial section heading */}
+            <div className="collection-heading">
 
-            {/* Search */}
-            <div className="campus-search">
-                <input
-                    type="search"
-                    placeholder="Search campus facilities..."
-                    value={searchTerm}
-                    onChange={(event) =>
-                        setSearchTerm(event.target.value)
-                    }
-                    aria-label="Search campus facilities"
-                />
+                <div className="collection-heading-main">
 
-                {searchTerm && (
-                    <button
-                        type="button"
-                        className="clear-search"
-                        onClick={() => setSearchTerm("")}
-                    >
-                        Clear
-                    </button>
-                )}
-            </div>
+                    <span className="cc-eyebrow">
+                        01 — THE CAMPUS COLLECTION
+                    </span>
 
-            {/* Category filters */}
-            <div
-                className="category-filters"
-                aria-label="Filter by category"
-            >
-                {CATEGORIES.map((category) => (
-                    <button
-                        key={category}
-                        type="button"
-                        onClick={() => setSelectedCategory(category)}
-                        className={
-                            selectedCategory === category ? "active" : ""
-                        }
-                        aria-pressed={selectedCategory === category}
-                    >
-                        {formatCategory(category)}
-                    </button>
-                ))}
-            </div>
+                    <h2>
+                        Your campus.
+                        <em>Rediscovered.</em>
+                    </h2>
 
-            {/* Favorites filter */}
-            <div className="favorites-filter">
-                <button
-                    type="button"
-                    className={
-                        showFavoritesOnly ? "favorites-active" : ""
-                    }
-                    onClick={() =>
-                        setShowFavoritesOnly((previous) => !previous)
-                    }
-                    aria-pressed={showFavoritesOnly}
-                >
-                    {showFavoritesOnly
-                        ? "♥ Showing Favorites"
-                        : "♡ Show Favorites"}
-                </button>
-            </div>
-
-            <p className="results-count" aria-live="polite">
-                {filteredItems.length} campus{" "}
-                {filteredItems.length === 1 ? "item" : "items"} found
-            </p>
-
-            {/* Campus resources */}
-            {filteredItems.length > 0 ? (
-                <div className="campus-content">
-                    {filteredItems.map((item) => {
-                        const favorite = isFavorite(item.id);
-
-                        return (
-                            <div
-                                className="campus-card-wrapper"
-                                key={item.id}
-                            >
-                                <CampusInfoCard
-                                    title={item.title || "Untitled resource"}
-                                    description={
-                                        item.description || "No description available."
-                                    }
-                                    category={item.category || "OTHER"}
-                                    location={item.location || "Location not specified"}
-                                    openingHours={
-                                        item.openingHours || "Hours not specified"
-                                    }
-                                    onClick={() => setSelectedItem(item)}
-                                />
-
-                                <button
-                                    type="button"
-                                    className={`favorite-button ${
-                                        favorite ? "is-favorite" : ""
-                                    }`}
-                                    onClick={() => toggleFavorite(item.id)}
-                                    aria-label={
-                                        favorite
-                                            ? `Remove ${item.title} from favorites`
-                                            : `Add ${item.title} to favorites`
-                                    }
-                                    aria-pressed={favorite}
-                                >
-                                    {favorite
-                                        ? "♥ Remove from favorites"
-                                        : "♡ Add to favorites"}
-                                </button>
-                            </div>
-                        );
-                    })}
                 </div>
-            ) : (
-                <div className="no-results">
+
+                <div className="collection-heading-description">
+
                     <p>
-                        {showFavoritesOnly
-                            ? "You have no matching favorite campus items."
-                            : "No campus information matches your search."}
+                        From quiet corners to vibrant meeting
+                        spaces, discover the facilities and
+                        experiences that make our campus
+                        a place to belong.
                     </p>
 
-                    <button
-                        type="button"
-                        className="clear-search"
-                        onClick={clearFilters}
-                    >
-                        Clear filters
-                    </button>
+                    <span>
+                        <MapPin size={15} />
+                        UM6P — RABAT, MOROCCO
+                    </span>
+
+                </div>
+
+            </div>
+
+            {/* Live information summary */}
+            {!loading && !error && (
+                <div className="collection-summary">
+
+                    <div>
+                        <strong>{campusItems.length}</strong>
+                        <span>Campus resources</span>
+                    </div>
+
+                    <div>
+                        <strong>
+                            {
+                                new Set(
+                                    campusItems
+                                        .map(item => item.category)
+                                        .filter(Boolean)
+                                ).size
+                            }
+                        </strong>
+
+                        <span>Resource categories</span>
+                    </div>
+
+                    <div>
+                        <strong>{favoriteCount}</strong>
+                        <span>Your saved places</span>
+                    </div>
+
                 </div>
             )}
 
-            {/* Resource details modal */}
-            {selectedItem && (
+            {/* Search and saved resources */}
+            <div className="collection-toolbar">
+
+                <div className="collection-search">
+
+                    <Search size={21} strokeWidth={1.5} />
+
+                    <input
+                        type="search"
+                        placeholder="Find a place, service or resource..."
+                        value={searchTerm}
+                        onChange={event =>
+                            setSearchTerm(event.target.value)
+                        }
+                        aria-label="Search campus resources"
+                    />
+
+                    {searchTerm && (
+                        <button
+                            type="button"
+                            onClick={() => setSearchTerm("")}
+                            aria-label="Clear search"
+                        >
+                            <X size={18} />
+                        </button>
+                    )}
+
+                </div>
+
+                <button
+                    type="button"
+                    className={`collection-saved-button ${
+                        showFavoritesOnly
+                            ? "collection-saved-active"
+                            : ""
+                    }`}
+                    onClick={() =>
+                        setShowFavoritesOnly(previous => !previous)
+                    }
+                    aria-pressed={showFavoritesOnly}
+                >
+                    <Heart
+                        size={19}
+                        strokeWidth={1.6}
+                        fill={
+                            showFavoritesOnly
+                                ? "currentColor"
+                                : "none"
+                        }
+                    />
+
+                    Saved places
+
+                    <span>{favoriteCount}</span>
+
+                </button>
+
+            </div>
+
+            {/* Category navigation */}
+            <div
+                className="collection-filters"
+                aria-label="Filter campus resources by category"
+            >
+
+                {CATEGORIES.map(category => {
+
+                    const CategoryIcon =
+                        category === "ALL"
+                            ? LayoutGrid
+                            : CAMPUS_CATEGORIES[category].icon;
+
+                    return (
+                        <button
+                            key={category}
+                            type="button"
+                            className={
+                                selectedCategory === category
+                                    ? "collection-filter-active"
+                                    : ""
+                            }
+                            onClick={() =>
+                                setSelectedCategory(category)
+                            }
+                            aria-pressed={
+                                selectedCategory === category
+                            }
+                        >
+
+                            <CategoryIcon
+                                size={16}
+                                strokeWidth={1.6}
+                            />
+
+                            {formatCategory(category)}
+
+                        </button>
+                    );
+
+                })}
+
+            </div>
+
+            {/* Loading state */}
+            {loading ? (
+
                 <div
-                    className="modal-overlay"
-                    onClick={(event) => {
+                    className="collection-loading"
+                    role="status"
+                >
+
+                    <RefreshCw
+                        size={26}
+                        className="collection-spinner"
+                    />
+
+                    <p>Discovering your campus...</p>
+
+                </div>
+
+            ) : error ? (
+
+                <div
+                    className="collection-empty"
+                    role="alert"
+                >
+
+                    <AlertCircle size={42} strokeWidth={1.3} />
+
+                    <h3>Something went wrong.</h3>
+
+                    <p>{error}</p>
+
+                    <button
+                        type="button"
+                        className="collection-primary-button"
+                        onClick={loadCampusInfo}
+                    >
+                        Try again
+                        <RefreshCw size={17} />
+                    </button>
+
+                </div>
+
+            ) : (
+
+                <>
+
+                    <div className="collection-results">
+
+                        <p aria-live="polite">
+
+                            <strong>{filteredItems.length}</strong>
+
+                            {" "}
+
+                            {filteredItems.length === 1
+                                ? "resource"
+                                : "resources"}
+
+                            {" available"}
+
+                        </p>
+
+                        {(
+                            selectedCategory !== "ALL" ||
+                            searchTerm ||
+                            showFavoritesOnly
+                        ) && (
+                            <button
+                                type="button"
+                                onClick={clearFilters}
+                            >
+                                <X size={14} />
+                                Clear filters
+                            </button>
+                        )}
+
+                    </div>
+
+                    {filteredItems.length > 0 ? (
+
+                        <div className="collection-grid">
+
+                            {filteredItems.map(item => (
+
+                                <CampusInfoCard
+                                    key={item.id}
+                                    title={
+                                        item.title ||
+                                        "Untitled resource"
+                                    }
+                                    description={
+                                        item.description ||
+                                        "No description available."
+                                    }
+                                    category={
+                                        item.category || "OTHER"
+                                    }
+                                    location={
+                                        item.location ||
+                                        "Location not specified"
+                                    }
+                                    openingHours={
+                                        item.openingHours ||
+                                        "Hours not specified"
+                                    }
+                                    favorite={isFavorite(item.id)}
+                                    onToggleFavorite={() =>
+                                        toggleFavorite(item.id)
+                                    }
+                                    onClick={() =>
+                                        setSelectedItem(item)
+                                    }
+                                />
+
+                            ))}
+
+                        </div>
+
+                    ) : (
+
+                        <div className="collection-empty">
+
+                            {showFavoritesOnly
+                                ? <Heart size={44} strokeWidth={1.2} />
+                                : <Compass size={44} strokeWidth={1.2} />
+                            }
+
+                            <h3>
+                                {showFavoritesOnly
+                                    ? "No matching saved places."
+                                    : "Nothing to discover here yet."}
+                            </h3>
+
+                            <p>
+                                Try adjusting your search or
+                                exploring another category.
+                            </p>
+
+                            <button
+                                type="button"
+                                className="collection-primary-button"
+                                onClick={clearFilters}
+                            >
+                                Explore all resources
+                                <ArrowUpRight size={17} />
+                            </button>
+
+                        </div>
+
+                    )}
+
+                </>
+
+            )}
+
+            {/* Campus resource details */}
+            {selectedItem && (
+
+                <div
+                    className="collection-modal-overlay"
+                    onClick={event => {
                         if (event.target === event.currentTarget) {
                             setSelectedItem(null);
                         }
                     }}
                 >
+
                     <div
-                        className="campus-modal"
+                        ref={modalRef}
+                        className="collection-modal"
                         role="dialog"
                         aria-modal="true"
-                        aria-labelledby="modal-title"
+                        aria-labelledby="collection-modal-title"
                     >
-                        <button
-                            type="button"
-                            className="modal-close"
-                            onClick={() => setSelectedItem(null)}
-                            aria-label="Close details"
+
+                        <div
+                            className="collection-modal-header"
+                            style={{
+                                background: modalCategory.color
+                            }}
                         >
-                            &times;
-                        </button>
 
-                        <span className="campus-category">
-                            {formatCategory(
-                                selectedItem.category || "OTHER"
-                            )}
-                        </span>
+                            <button
+                                type="button"
+                                className="collection-modal-close"
+                                onClick={() => setSelectedItem(null)}
+                                aria-label="Close details"
+                            >
+                                <X size={23} />
+                            </button>
 
-                        <h3 id="modal-title">
-                            {selectedItem.title || "Untitled resource"}
-                        </h3>
+                            <ModalIcon
+                                size={48}
+                                strokeWidth={1}
+                            />
 
-                        <p className="modal-description">
-                            {selectedItem.description ||
-                                "No description available."}
-                        </p>
+                            <span>
+                                {modalCategory.label}
+                            </span>
 
-                        <div className="modal-details">
-                            <p>
-                                <strong>Location:</strong>{" "}
-                                {selectedItem.location ||
-                                    "Not specified"}
-                            </p>
+                            <h2 id="collection-modal-title">
+                                {selectedItem.title || "Campus resource"}
+                            </h2>
 
-                            <p>
-                                <strong>Opening hours:</strong>{" "}
-                                {selectedItem.openingHours ||
-                                    "Not specified"}
-                            </p>
                         </div>
 
-                        <button
-                            type="button"
-                            className="modal-action"
-                            onClick={() => setSelectedItem(null)}
-                        >
-                            Done
-                        </button>
+                        <div className="collection-modal-body">
+
+                            <span className="cc-eyebrow">
+                                ABOUT THIS RESOURCE
+                            </span>
+
+                            <p className="collection-modal-description">
+                                {selectedItem.description ||
+                                    "No description available."}
+                            </p>
+
+                            <div className="collection-modal-info">
+
+                                <div>
+                                    <MapPin size={21} />
+
+                                    <div>
+                                        <span>Location</span>
+                                        <strong>
+                                            {selectedItem.location ||
+                                                "Not specified"}
+                                        </strong>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <Clock3 size={21} />
+
+                                    <div>
+                                        <span>Opening hours</span>
+                                        <strong>
+                                            {selectedItem.openingHours ||
+                                                "Not specified"}
+                                        </strong>
+                                    </div>
+                                </div>
+
+                                {selectedItem.contactInfo && (
+
+                                    <div>
+                                        <Phone size={20} />
+
+                                        <div>
+                                            <span>Contact information</span>
+
+                                            <strong>
+                                                {selectedItem.contactInfo}
+                                            </strong>
+                                        </div>
+                                    </div>
+
+                                )}
+
+                                {website && (
+
+                                    <div>
+                                        <Globe size={21} />
+
+                                        <div>
+                                            <span>Website</span>
+
+                                            <a
+                                                href={website}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                Visit website
+                                                <ArrowUpRight size={15} />
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                )}
+
+                            </div>
+
+                            <div className="collection-modal-actions">
+
+                                <button
+                                    type="button"
+                                    className="collection-modal-save"
+                                    onClick={() =>
+                                        toggleFavorite(selectedItem.id)
+                                    }
+                                    aria-pressed={
+                                        isFavorite(selectedItem.id)
+                                    }
+                                >
+
+                                    <Heart
+                                        size={18}
+                                        fill={
+                                            isFavorite(selectedItem.id)
+                                                ? "currentColor"
+                                                : "none"
+                                        }
+                                    />
+
+                                    {isFavorite(selectedItem.id)
+                                        ? "Saved"
+                                        : "Save place"}
+
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="collection-primary-button"
+                                    onClick={() =>
+                                        setSelectedItem(null)
+                                    }
+                                >
+                                    Done
+                                </button>
+
+                            </div>
+
+                        </div>
+
                     </div>
+
                 </div>
+
             )}
+
         </section>
     );
 }

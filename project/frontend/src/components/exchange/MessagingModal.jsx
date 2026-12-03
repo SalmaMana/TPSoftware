@@ -1,6 +1,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import "./MessagingModal.css";
+import { Send, Flag, X } from "lucide-react";
 
 function MessagingModal({
     student,
@@ -129,7 +130,7 @@ function MessagingModal({
                             {studentName}
                         </h3>
 
-                        <span>Student Exchange</span>
+                        <span>The Knowledge Exchange</span>
                     </div>
 
                     {/* Report inappropriate student behaviour */}
@@ -151,7 +152,8 @@ function MessagingModal({
                             }}
                             onClick={() => onReportStudent(student)}
                         >
-                            Report Student
+                            <Flag size={14} strokeWidth={1.5} />
+                                Report
                         </button>
 
                     )}
@@ -162,7 +164,7 @@ function MessagingModal({
                         aria-label="Close conversation"
                         onClick={onClose}
                     >
-                        &times;
+                        <X size={21} strokeWidth={1.5} />
                     </button>
                 </div>
 
@@ -273,7 +275,8 @@ function MessagingModal({
                             !!loadError
                         }
                     >
-                        {sending ? "Sending..." : "Send"}
+                        <Send size={18} strokeWidth={1.5} />
+                            {sending ? "Sending..." : "Send"}
                     </button>
                 </form>
 

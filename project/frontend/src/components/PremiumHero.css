@@ -1,0 +1,659 @@
+
+/* =========================================
+   COMPUSCONNECT
+   PANORAMIC EDITORIAL HOMEPAGE
+========================================= */
+
+.premium-home {
+    width: 100%;
+    background: var(--cc-ivory);
+}
+
+/* =========================================
+   HERO BACKGROUND
+========================================= */
+
+.premium-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    padding: 50px 5% 40px;
+
+    background:
+        radial-gradient(
+            ellipse at 10% 0%,
+            #29483b 0%,
+            transparent 55%
+        ),
+        var(--cc-forest-dark);
+
+    color: var(--cc-ivory);
+}
+
+.premium-hero::before {
+    content: "";
+
+    position: absolute;
+    z-index: -1;
+
+    width: 900px;
+    height: 900px;
+
+    top: -720px;
+    right: -200px;
+
+    border: 1px solid rgba(198, 166, 107, 0.12);
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+/* =========================================
+   EDITORIAL INTRODUCTION
+========================================= */
+
+.premium-hero-intro {
+    max-width: 1600px;
+    margin: 0 auto 32px;
+}
+
+.premium-hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    margin-bottom: 22px;
+
+    color: var(--cc-gold);
+
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 0.23em;
+    line-height: 1.8;
+}
+
+.premium-gold-line {
+    display: inline-block;
+    flex-shrink: 0;
+
+    width: 34px;
+    height: 1px;
+
+    background: var(--cc-gold);
+}
+
+.premium-hero-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+}
+
+.premium-hero-title {
+    min-width: 0;
+}
+
+.premium-hero-title h1 {
+    margin: 0;
+
+    font-family: var(--cc-font-heading);
+    font-size: clamp(42px, 6vw, 100px);
+    font-weight: 400;
+
+    line-height: 1.08;
+    letter-spacing: -0.055em;
+
+    color: var(--cc-ivory);
+}
+
+.premium-hero-title h1 span {
+    color: var(--cc-gold);
+}
+
+.premium-hero-title > p {
+    margin-top: 16px;
+
+    color: var(--cc-gold);
+
+    font-family: var(--cc-font-heading);
+    font-size: clamp(18px, 2.4vw, 34px);
+    font-style: italic;
+    font-weight: 400;
+}
+
+.premium-hero-description {
+    width: 100%;
+    max-width: 330px;
+
+    padding-bottom: 5px;
+}
+
+.premium-hero-description > p {
+    color: #becdc3;
+
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.premium-editorial-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-top: 16px;
+    padding-bottom: 5px;
+
+    color: var(--cc-gold);
+
+    border-bottom: 1px solid rgba(198, 166, 107, 0.4);
+
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+
+    transition: color var(--cc-transition);
+}
+
+.premium-editorial-link:hover {
+    color: var(--cc-ivory);
+}
+
+/* =========================================
+   PANORAMIC CAMPUS PHOTOGRAPH
+========================================= */
+
+.premium-campus-figure {
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.premium-campus-frame {
+    position: relative;
+    isolation: isolate;
+
+    width: 100%;
+    height: clamp(400px, 63vh, 740px);
+
+    overflow: hidden;
+
+    background: #52685d;
+
+    border: 1px solid rgba(198, 166, 107, 0.35);
+    border-radius: 24px;
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.premium-campus-frame img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center 48%;
+
+    transition: transform 1.2s ease;
+}
+
+.premium-campus-frame:hover img {
+    transform: scale(1.025);
+}
+
+/* Keep most of the architecture unobstructed. */
+
+.premium-campus-shade {
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        to top,
+        rgba(8, 22, 16, 0.78) 0%,
+        rgba(8, 22, 16, 0.12) 35%,
+        transparent 65%
+    );
+
+    pointer-events: none;
+}
+
+/* =========================================
+   PHOTO LOCATION LABEL
+========================================= */
+
+.premium-campus-label {
+    position: absolute;
+
+    top: 25px;
+    right: 25px;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 11px 17px;
+
+    background: rgba(12, 32, 27, 0.7);
+    backdrop-filter: blur(12px);
+
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 30px;
+
+    color: var(--cc-ivory);
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+}
+
+.premium-campus-label svg {
+    color: var(--cc-gold);
+}
+
+/* =========================================
+   PHOTO CAPTION
+========================================= */
+
+.premium-campus-caption {
+    position: absolute;
+
+    left: 35px;
+    bottom: 35px;
+
+    max-width: 65%;
+}
+
+.premium-campus-caption > span {
+    color: #efdab0;
+
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 0.22em;
+}
+
+.premium-campus-caption h2 {
+    margin-top: 12px;
+
+    color: var(--cc-ivory);
+
+    font-family: var(--cc-font-heading);
+    font-size: clamp(25px, 3vw, 47px);
+    font-weight: 400;
+    line-height: 1.18;
+}
+
+.premium-campus-caption h2 em {
+    display: block;
+
+    color: #efdab0;
+    font-weight: 400;
+}
+
+/* =========================================
+   FLOATING SCROLL BUTTON
+========================================= */
+
+.premium-scroll-circle {
+    position: absolute;
+
+    bottom: 32px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    display: grid;
+    place-items: center;
+
+    width: 52px;
+    height: 52px;
+
+    background: var(--cc-ivory);
+    color: var(--cc-forest);
+
+    border: 1px solid var(--cc-gold);
+    border-radius: 50%;
+
+    text-decoration: none;
+
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.18);
+
+    transition:
+        background var(--cc-transition),
+        transform var(--cc-transition);
+}
+
+.premium-scroll-circle:hover {
+    background: var(--cc-gold);
+    transform: translate(-50%, 4px);
+}
+
+/* =========================================
+   PHOTOGRAPH CREDIT
+========================================= */
+
+.premium-image-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    padding: 13px 3px;
+
+    color: #a3b5a8;
+
+    font-size: 10px;
+    letter-spacing: 0.035em;
+}
+
+.premium-image-footer a {
+    text-decoration: none;
+}
+
+.premium-image-footer a:hover {
+    color: var(--cc-gold);
+    text-decoration: underline;
+}
+
+/* =========================================
+   MAIN ACTIONS
+========================================= */
+
+.premium-hero-actions {
+    max-width: 1600px;
+    margin: 20px auto 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.premium-primary-button,
+.premium-secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+
+    min-height: 52px;
+    padding: 14px 23px;
+
+    border-radius: 6px;
+
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 750;
+
+    transition:
+        background var(--cc-transition),
+        color var(--cc-transition),
+        transform var(--cc-transition);
+}
+
+.premium-primary-button {
+    color: var(--cc-forest-dark);
+    background: var(--cc-gold);
+
+    border: 1px solid var(--cc-gold);
+}
+
+.premium-primary-button:hover {
+    background: #e1c996;
+    transform: translateY(-3px);
+}
+
+.premium-secondary-button {
+    color: var(--cc-ivory);
+    background: transparent;
+
+    border: 1px solid rgba(198, 166, 107, 0.4);
+}
+
+.premium-secondary-button:hover {
+    color: var(--cc-gold);
+    background: rgba(198, 166, 107, 0.08);
+
+    transform: translateY(-3px);
+}
+
+/* =========================================
+   THREE PILLARS
+========================================= */
+
+.premium-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    padding: 0 5%;
+
+    background: var(--cc-ivory);
+
+    border-bottom: 1px solid var(--cc-border);
+}
+
+.premium-pillar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    min-width: 0;
+
+    padding: 32px clamp(20px, 3vw, 50px) 40px;
+
+    color: var(--cc-forest);
+    text-decoration: none;
+
+    border-right: 1px solid var(--cc-border);
+
+    transition: background var(--cc-transition);
+}
+
+.premium-pillar:first-child {
+    border-left: 1px solid var(--cc-border);
+}
+
+.premium-pillar:hover {
+    background: #ede9df;
+}
+
+.premium-pillar-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    width: 100%;
+
+    color: var(--cc-gold-dark);
+
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 0.15em;
+}
+
+.premium-pillar-top svg {
+    transition: transform var(--cc-transition);
+}
+
+.premium-pillar:hover .premium-pillar-top svg {
+    transform: translate(3px, -3px);
+}
+
+.premium-pillar-icon {
+    margin: 25px 0 18px;
+
+    color: var(--cc-emerald);
+}
+
+.premium-pillar h2 {
+    margin-bottom: 10px;
+
+    font-family: var(--cc-font-heading);
+    font-size: clamp(28px, 3vw, 43px);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+}
+
+.premium-pillar p {
+    max-width: 310px;
+
+    color: var(--cc-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.premium-hero a:focus-visible {
+    outline: 2px solid var(--cc-gold);
+    outline-offset: 5px;
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 1000px) {
+
+    .premium-hero {
+        padding: 40px 5% 30px;
+    }
+
+    .premium-hero-heading {
+        gap: 25px;
+    }
+
+    .premium-hero-title h1 {
+        font-size: clamp(40px, 6vw, 65px);
+    }
+
+    .premium-hero-description {
+        max-width: 240px;
+    }
+
+    .premium-campus-frame {
+        height: 480px;
+    }
+
+    .premium-campus-caption {
+        left: 25px;
+        bottom: 30px;
+    }
+
+    .premium-scroll-circle {
+        left: auto;
+        right: 25px;
+        bottom: 25px;
+
+        transform: none;
+    }
+
+    .premium-scroll-circle:hover {
+        transform: translateY(4px);
+    }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 700px) {
+
+    .premium-hero {
+        padding: 35px 5% 30px;
+    }
+
+    .premium-hero-eyebrow {
+        font-size: 9px;
+        letter-spacing: 0.12em;
+    }
+
+    .premium-hero-heading {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .premium-hero-title h1 {
+        font-size: clamp(34px, 9vw, 60px);
+    }
+
+    .premium-hero-title > p {
+        margin-top: 12px;
+
+        font-size: clamp(17px, 4.5vw, 26px);
+    }
+
+    .premium-hero-description {
+        max-width: 100%;
+    }
+
+    .premium-campus-frame {
+        height: 420px;
+        border-radius: 16px;
+    }
+
+    .premium-campus-label {
+        top: 15px;
+        right: 15px;
+
+        padding: 9px 12px;
+
+        font-size: 8px;
+    }
+
+    .premium-campus-caption {
+        left: 20px;
+        bottom: 25px;
+    }
+
+    .premium-campus-caption > span {
+        font-size: 8px;
+        letter-spacing: 0.12em;
+    }
+
+    .premium-scroll-circle {
+        width: 44px;
+        height: 44px;
+
+        right: 18px;
+        bottom: 22px;
+    }
+
+    .premium-image-footer {
+        font-size: 9px;
+    }
+
+    .premium-hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .premium-primary-button,
+    .premium-secondary-button {
+        justify-content: space-between;
+    }
+
+    .premium-pillars {
+        grid-template-columns: 1fr;
+    }
+
+    .premium-pillar,
+    .premium-pillar:first-child {
+        border-left: none;
+        border-right: none;
+        border-bottom: 1px solid var(--cc-border);
+    }
+
+    .premium-pillar:last-child {
+        border-bottom: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .premium-campus-frame img {
+        transition: none;
+    }
+
+    .premium-campus-frame:hover img {
+        transform: none;
+    }
+}

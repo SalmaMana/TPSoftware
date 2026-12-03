@@ -1,4 +1,4 @@
-
+﻿
 import { useState, useEffect } from "react";
 import {
     getCurrentUser,
@@ -6,6 +6,16 @@ import {
 } from "../services/authService";
 
 import "./StudentProfile.css";
+import "./PremiumProfile.css";
+
+import {
+    UserRound,
+    BookOpen,
+    CalendarDays,
+    Star,
+    Pencil,
+    ArrowUpRight
+} from "lucide-react";
 import MySkillExchangePosts from "../components/MySkillExchangePosts";
 import MySessions from "../components/MySessions";
 import StudentReviews from "../components/StudentReviews";
@@ -24,6 +34,7 @@ function StudentProfile({ token, onProfileUpdated }) {
     const [formData, setFormData] = useState(initialProfile);
 
     const [isEditing, setIsEditing] = useState(false);
+    const [activeTab, setActiveTab] = useState("overview");
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
 
@@ -118,6 +129,7 @@ function StudentProfile({ token, onProfileUpdated }) {
 
     // Enter edit mode.
     function handleEdit() {
+        setActiveTab("overview");
         setFormData({ ...profile });
         setIsEditing(true);
         setMessage("");
@@ -224,18 +236,18 @@ function StudentProfile({ token, onProfileUpdated }) {
             : "No ratings yet";
 
     return (
-        <section id="profile" className="student-profile-page">
+        <section id="profile" className="student-profile-page premium-student-profile">
 
             <div className="profile-heading">
                 <div>
                     <span className="profile-eyebrow">
-                        STUDENT COMMUNITY
+                        04 - YOUR PERSONAL SPACE
                     </span>
 
-                    <h1>My Profile</h1>
+                    <h1>Your academic <em>journey.</em></h1>
 
                     <p>
-                        Manage your personal information and let
+                        Manage your academic identity, learning activity and let
                         other students discover your profile.
                     </p>
                 </div>
@@ -246,7 +258,7 @@ function StudentProfile({ token, onProfileUpdated }) {
                         className="profile-edit-button"
                         onClick={handleEdit}
                     >
-                        Edit Profile
+                        <Pencil size={17} strokeWidth={1.5} /> Edit profile
                     </button>
                 )}
             </div>
@@ -255,6 +267,9 @@ function StudentProfile({ token, onProfileUpdated }) {
                 <div className="profile-section">
                     <h2>Login Required</h2>
                     <p>Please log in to access your student profile.</p>
+<a href="#account" className="profile-access-link">
+    Access your account <ArrowUpRight size={17} />
+</a>
                 </div>
             ) : isLoading ? (
                 <div className="profile-section" role="status">
@@ -280,9 +295,13 @@ function StudentProfile({ token, onProfileUpdated }) {
                     <aside className="profile-sidebar">
 
                         <div className="profile-avatar">
-                            {profile.fullName
-                                ? profile.fullName.charAt(0).toUpperCase()
-                                : "?"}
+                            {(profile.fullName || "Student")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(word => word.charAt(0).toUpperCase())
+    .join("") || "S"}
                         </div>
 
                         <h2>{fullName}</h2>
@@ -318,7 +337,39 @@ function StudentProfile({ token, onProfileUpdated }) {
 
                     </aside>
 
-                    <main className="profile-main">
+                    <div className="profile-main">
+
+    <nav
+        className="premium-profile-navigation"
+        aria-label="Profile sections"
+    >
+        {[
+            { id: "overview", label: "Overview", icon: UserRound },
+            { id: "publications", label: "Publications", icon: BookOpen },
+            { id: "sessions", label: "Sessions", icon: CalendarDays },
+            { id: "reviews", label: "Reviews", icon: Star }
+        ].map(tab => {
+            const Icon = tab.icon;
+
+            return (
+                <button
+                    key={tab.id}
+                    type="button"
+                    className={
+                        activeTab === tab.id
+                            ? "premium-profile-tab active"
+                            : "premium-profile-tab"
+                    }
+                    aria-pressed={activeTab === tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    disabled={isSaving}
+                >
+                    <Icon size={17} strokeWidth={1.5} />
+                    {tab.label}
+                </button>
+            );
+        })}
+    </nav>
 
                         {message && (
                             <div
@@ -338,7 +389,9 @@ function StudentProfile({ token, onProfileUpdated }) {
                             </div>
                         )}
 
-                        {/* Profile completeness */}
+                        <div hidden={activeTab !== "overview"}>
+
+{/* Profile completeness */}
                         <div className="profile-section">
                             <h2>Profile Completeness</h2>
 
@@ -366,7 +419,7 @@ function StudentProfile({ token, onProfileUpdated }) {
                                 style={{
                                     width: "100%",
                                     height: "10px",
-                                    backgroundColor: "#e5e7eb",
+                                    backgroundColor: "var(--cc-border)",
                                     borderRadius: "10px",
                                     overflow: "hidden"
                                 }}
@@ -375,7 +428,7 @@ function StudentProfile({ token, onProfileUpdated }) {
                                     style={{
                                         width: `${completionPercentage}%`,
                                         height: "100%",
-                                        backgroundColor: "#2563eb",
+                                        backgroundColor: "var(--cc-emerald)",
                                         borderRadius: "10px",
                                         transition: "width 0.4s ease"
                                     }}
@@ -562,27 +615,40 @@ function StudentProfile({ token, onProfileUpdated }) {
                             </div>
                         )}
 
-                        {/* Student's own Skill Exchange posts */}
+                        </div>
+
+<div hidden={activeTab !== "publications"}>
+
+{/* Student's own Skill Exchange posts */}
                         <MySkillExchangePosts
                             token={token}
                             studentId={profile.userId}
                         />
 
-                        {/* Sessions and review submission */}
+                        </div>
+
+<div hidden={activeTab !== "sessions"}>
+
+{/* Sessions and review submission */}
                         <MySessions
                             token={token}
                             studentId={profile.userId}
                             onReviewSubmitted={handleReviewSubmitted}
                         />
 
-                        {/* Reviews received by the student */}
+                        </div>
+
+<div hidden={activeTab !== "reviews"}>
+
+{/* Reviews received by the student */}
                         <StudentReviews
                             key={reviewRefreshKey}
                             studentId={profile.userId}
                             token={token}
                         />
+</div>
 
-                    </main>
+                    </div>
                 </div>
             )}
         </section>
@@ -590,3 +656,4 @@ function StudentProfile({ token, onProfileUpdated }) {
 }
 
 export default StudentProfile;
+

@@ -1,0 +1,1250 @@
+
+/* =====================================================
+   COMPUSCONNECT — EXECUTIVE ADMINISTRATION
+===================================================== */
+
+.admin-container.premium-admin {
+    min-height: 100vh;
+
+    background: var(--cc-ivory);
+    color: var(--cc-ink);
+
+    font-family: var(--cc-font-body);
+}
+
+/* =====================================================
+   1. PREMIUM SIDEBAR
+===================================================== */
+
+.premium-admin .admin-sidebar {
+    position: sticky;
+    top: 0;
+
+    width: 265px;
+    height: 100dvh;
+
+    padding: 32px 20px;
+    gap: 9px;
+
+    overflow-y: auto;
+
+    background:
+        radial-gradient(
+            ellipse at top left,
+            #29483b,
+            transparent 55%
+        ),
+        var(--cc-forest-dark);
+
+    border-right: 1px solid var(--cc-gold);
+}
+
+.premium-admin-brand {
+    padding: 5px 8px 30px;
+    margin-bottom: 20px;
+
+    border-bottom: 1px solid rgba(198, 166, 107, 0.28);
+}
+
+.premium-admin-brand > svg {
+    color: var(--cc-gold);
+    margin-bottom: 18px;
+}
+
+.premium-admin .admin-logo {
+    color: var(--cc-ivory);
+
+    font-family: var(--cc-font-heading);
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: -0.7px;
+}
+
+.premium-admin .admin-label {
+    margin: 10px 0 0;
+
+    color: var(--cc-gold);
+
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 0.22em;
+}
+
+.premium-admin-menu-label {
+    padding: 4px 14px 12px;
+
+    color: #a5b8aa;
+
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+}
+
+/* Navigation buttons */
+
+.premium-admin .admin-nav-button {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    min-height: 48px;
+    padding: 13px 14px;
+
+    background: transparent;
+    color: #c3d0c6;
+
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    font-family: var(--cc-font-body);
+    font-size: 13px;
+    font-weight: 650;
+
+    transition: var(--cc-transition);
+}
+
+.premium-admin .admin-nav-button > svg {
+    flex-shrink: 0;
+    color: #a3b9aa;
+}
+
+.premium-admin .admin-nav-button:hover {
+    background: rgba(198, 166, 107, 0.08);
+    color: var(--cc-ivory);
+}
+
+.premium-admin .admin-nav-button.active {
+    background: #29483b;
+    color: var(--cc-ivory);
+
+    border: 1px solid rgba(198, 166, 107, 0.35);
+    border-left: 3px solid var(--cc-gold);
+}
+
+.premium-admin .admin-nav-button.active svg {
+    color: var(--cc-gold);
+}
+
+.premium-admin .premium-admin-logout {
+    margin-top: auto;
+    padding-top: 18px;
+
+    color: var(--cc-gold);
+
+    border-top: 1px solid rgba(198, 166, 107, 0.3);
+    border-radius: 0;
+}
+
+.premium-admin .premium-admin-logout svg {
+    color: var(--cc-gold);
+}
+
+/* =====================================================
+   2. MAIN WORKSPACE
+===================================================== */
+
+.premium-admin .admin-main {
+    min-width: 0;
+
+    padding: clamp(25px, 3vw, 48px);
+
+    background: var(--cc-ivory);
+}
+
+.premium-admin .admin-header {
+    margin-bottom: 35px;
+    padding-bottom: 27px;
+
+    border-bottom: 1px solid var(--cc-border);
+}
+
+.premium-admin-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+
+    margin-bottom: 25px;
+}
+
+.premium-admin-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 8px 12px;
+
+    color: var(--cc-forest);
+    background: #e9e0ce;
+
+    border: 1px solid #ded1b7;
+    border-radius: 5px;
+
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.premium-admin-role svg {
+    color: var(--cc-gold-dark);
+}
+
+.premium-admin .admin-header h1 {
+    margin-bottom: 15px;
+
+    color: var(--cc-forest);
+
+    font-family: var(--cc-font-heading);
+    font-size: clamp(35px, 4vw, 60px);
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+}
+
+.premium-admin .admin-header p {
+    color: var(--cc-muted);
+    font-size: 13px;
+}
+
+/* =====================================================
+   3. UNIFIED MODULE DESIGN TOKENS
+===================================================== */
+
+/* Administration overview */
+
+.premium-admin .aov-page {
+    --aov-primary: var(--cc-emerald);
+    --aov-text: var(--cc-forest);
+    --aov-muted: var(--cc-muted);
+    --aov-border: var(--cc-border);
+    --aov-surface: var(--cc-white);
+}
+
+/* Campus management */
+
+.premium-admin .aci-page {
+    --aci-primary: var(--cc-forest);
+    --aci-primary-dark: var(--cc-emerald);
+    --aci-text: var(--cc-forest);
+    --aci-muted: var(--cc-muted);
+    --aci-border: var(--cc-border);
+    --aci-surface: var(--cc-white);
+    --aci-background: var(--cc-ivory);
+    --aci-danger: var(--cc-danger);
+}
+
+/* Reporting and moderation */
+
+.premium-admin .arp-page {
+    --arp-primary: var(--cc-forest);
+    --arp-primary-dark: var(--cc-emerald);
+    --arp-text: var(--cc-forest);
+    --arp-muted: var(--cc-muted);
+    --arp-border: var(--cc-border);
+    --arp-surface: var(--cc-white);
+    --arp-background: var(--cc-ivory);
+    --arp-green: var(--cc-emerald);
+    --arp-orange: var(--cc-gold-dark);
+    --arp-blue: #526e79;
+}
+
+/* Skill publication moderation */
+
+.premium-admin .asp-page {
+    --asp-primary: var(--cc-forest);
+    --asp-text: var(--cc-forest);
+    --asp-muted: var(--cc-muted);
+    --asp-border: var(--cc-border);
+}
+
+/* =====================================================
+   4. EDITORIAL TYPOGRAPHY
+===================================================== */
+
+.premium-admin :is(
+    .aov-eyebrow,
+    .aci-eyebrow,
+    .arp-eyebrow,
+    .asp-eyebrow
+) {
+    color: var(--cc-gold-dark);
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+}
+
+.premium-admin :is(
+    .aov-header,
+    .aci-header,
+    .arp-header,
+    .asp-heading
+) h1 {
+    color: var(--cc-forest);
+
+    font-family: var(--cc-font-heading);
+    font-size: clamp(27px, 3vw, 39px);
+    font-weight: 400;
+    letter-spacing: -0.035em;
+}
+
+.premium-admin :is(
+    .admin-section,
+    .aov-panel-header,
+    .aov-section-heading,
+    .aci-panel-header,
+    .aci-category-heading,
+    .arp-panel-header,
+    .asp-panel-header
+) h2 {
+    color: var(--cc-forest);
+
+    font-family: var(--cc-font-heading);
+    font-size: 25px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+}
+
+.premium-admin :is(
+    .aov-header,
+    .aci-header,
+    .arp-header,
+    .asp-heading
+) p {
+    color: var(--cc-muted);
+    line-height: 1.8;
+}
+
+/* =====================================================
+   5. OVERVIEW WELCOME PANEL
+===================================================== */
+
+.premium-admin .aov-welcome {
+    position: relative;
+
+    background:
+        radial-gradient(
+            ellipse at top right,
+            #36584a,
+            transparent 65%
+        ),
+        var(--cc-forest);
+
+    color: var(--cc-ivory);
+
+    border: 1px solid var(--cc-gold);
+    border-radius: 14px;
+
+    box-shadow: var(--cc-shadow-medium);
+}
+
+.premium-admin .aov-welcome-content h2 {
+    color: var(--cc-ivory);
+
+    font-family: var(--cc-font-heading);
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 400;
+}
+
+.premium-admin .aov-welcome-content p {
+    color: #c1d0c5;
+}
+
+.premium-admin .aov-welcome-button {
+    background: var(--cc-gold);
+    color: var(--cc-forest);
+
+    border: 1px solid var(--cc-gold);
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.premium-admin .aov-welcome-button:hover {
+    background: #e1c798;
+    color: var(--cc-forest);
+}
+
+/* =====================================================
+   6. STATISTICS CARDS
+===================================================== */
+
+.premium-admin :is(
+    .aov-stat-card,
+    .aci-stat-card,
+    .arp-stat-card,
+    .asp-stat-card
+) {
+    background: var(--cc-white);
+
+    border: 1px solid var(--cc-border);
+    border-radius: 12px;
+
+    box-shadow: var(--cc-shadow-small);
+}
+
+.premium-admin :is(
+    .aov-stat-card,
+    .aci-stat-card,
+    .arp-stat-card,
+    .asp-stat-card
+):hover {
+    border-color: var(--cc-gold);
+    box-shadow: var(--cc-shadow-medium);
+}
+
+.premium-admin :is(
+    .aov-stat-card,
+    .aci-stat-card,
+    .arp-stat-card,
+    .asp-stat-card
+) strong {
+    color: var(--cc-forest);
+
+    font-family: var(--cc-font-heading);
+    font-size: 36px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.premium-admin :is(
+    .aov-stat-icon,
+    .aci-stat-icon,
+    .arp-stat-icon,
+    .asp-stat-icon
+) {
+    border-radius: 9px;
+}
+
+/* Forest theme */
+
+.premium-admin :is(
+    .aov-purple,
+    .aci-purple,
+    .arp-icon-purple,
+    .asp-purple
+) {
+    background: #e2eae1;
+    color: var(--cc-forest);
+}
+
+/* Champagne theme */
+
+.premium-admin :is(
+    .aov-orange,
+    .aci-orange,
+    .arp-icon-orange
+) {
+    background: #eee4d0;
+    color: var(--cc-gold-dark);
+}
+
+/* Muted blue theme for neutral information */
+
+.premium-admin :is(
+    .aov-blue,
+    .aci-blue,
+    .arp-icon-blue,
+    .asp-blue
+) {
+    background: #e3eaeb;
+    color: #3f606b;
+}
+
+/* Green theme for successful actions */
+
+.premium-admin :is(
+    .aov-green,
+    .aci-green,
+    .arp-icon-green,
+    .asp-green
+) {
+    background: #e4eee0;
+    color: var(--cc-emerald);
+}
+
+.premium-admin .aci-pink {
+    background: #eee4dc;
+    color: #805c4d;
+}
+
+.premium-admin .aci-slate {
+    background: #e7e8df;
+    color: #56665b;
+}
+
+/* =====================================================
+   7. ANALYTICS AND CHART PANELS
+===================================================== */
+
+.premium-admin :is(
+    .admin-section,
+    .aov-panel,
+    .aci-panel,
+    .aci-category-panel,
+    .arp-panel,
+    .asp-panel
+) {
+    background: var(--cc-white);
+
+    border: 1px solid var(--cc-border);
+    border-radius: 13px;
+
+    box-shadow: var(--cc-shadow-small);
+}
+
+.premium-admin .aov-large-metric {
+    color: var(--cc-forest);
+
+    font-family: var(--cc-font-heading);
+    font-weight: 500;
+}
+
+.premium-admin .aov-donut-center {
+    background: var(--cc-white);
+}
+
+.premium-admin :is(
+    .aov-progress-track,
+    .aov-category-track,
+    .arp-progress-track
+) {
+    background: #e6e4db;
+}
+
+.premium-admin .aov-fill-purple,
+.premium-admin .aov-dot-purple,
+.premium-admin .arp-dot-purple {
+    background: var(--cc-forest);
+}
+
+.premium-admin .aov-fill-orange,
+.premium-admin .aov-dot-orange {
+    background: var(--cc-gold);
+}
+
+.premium-admin .aov-fill-blue,
+.premium-admin .arp-dot-blue {
+    background: #526e79;
+}
+
+.premium-admin .aov-fill-green,
+.premium-admin .arp-progress-fill {
+    background: var(--cc-emerald);
+}
+
+.premium-admin .aov-quick-action {
+    background: var(--cc-white);
+
+    border: 1px solid var(--cc-border);
+    border-radius: 10px;
+}
+
+.premium-admin .aov-quick-action:hover {
+    background: var(--cc-surface);
+    border-color: var(--cc-gold);
+}
+
+.premium-admin .aov-action-arrow {
+    color: var(--cc-gold-dark);
+}
+
+/* =====================================================
+   8. STUDENT MANAGEMENT TABLE
+===================================================== */
+
+.premium-admin .admin-section {
+    padding: 28px;
+}
+
+.premium-admin .admin-section > p {
+    color: var(--cc-muted);
+    font-size: 13px;
+}
+
+.premium-admin .admin-section > button {
+    margin-top: 20px;
+    padding: 11px 17px;
+
+    background: var(--cc-forest);
+    color: var(--cc-ivory);
+
+    border: 1px solid var(--cc-forest);
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.premium-admin .admin-table-container {
+    border: 1px solid var(--cc-border);
+    border-radius: 10px;
+}
+
+.premium-admin .admin-table {
+    min-width: 790px;
+    background: var(--cc-white);
+}
+
+.premium-admin :is(
+    .admin-table,
+    .asp-table
+) th {
+    padding: 16px;
+
+    background: var(--cc-forest);
+    color: var(--cc-ivory);
+
+    border-bottom: 1px solid var(--cc-gold);
+
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.premium-admin :is(
+    .admin-table,
+    .asp-table
+) td {
+    border-bottom-color: var(--cc-border);
+
+    color: var(--cc-ink);
+    font-size: 12px;
+}
+
+.premium-admin :is(
+    .admin-table,
+    .asp-table
+) tbody tr:nth-child(even) {
+    background: var(--cc-surface);
+}
+
+.premium-admin :is(
+    .admin-table,
+    .asp-table
+) tbody tr:hover {
+    background: #edece2;
+}
+
+.premium-admin .admin-table td:nth-child(2) {
+    color: var(--cc-forest);
+    font-weight: 750;
+}
+
+.premium-student-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 6px 10px;
+
+    border-radius: 5px;
+
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.premium-student-status::before {
+    content: "";
+
+    width: 6px;
+    height: 6px;
+
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.premium-student-status.active {
+    background: #e4eee0;
+    color: #285940;
+}
+
+.premium-student-status.suspended {
+    background: #f9e5e5;
+    color: #a13a3a;
+}
+
+.premium-admin .premium-activate-button {
+    background: var(--cc-forest);
+    color: var(--cc-ivory);
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.premium-admin .premium-suspend-button {
+    background: #fff0f0;
+    color: var(--cc-danger);
+
+    border: 1px solid #eacaca;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* =====================================================
+   9. SHARED MANAGEMENT BUTTONS
+===================================================== */
+
+.premium-admin :is(
+    .aov-refresh-button,
+    .aci-primary-button,
+    .arp-primary-button,
+    .arp-refresh-button,
+    .asp-refresh
+) {
+    background: var(--cc-forest);
+    color: var(--cc-ivory);
+
+    border: 1px solid var(--cc-forest);
+    border-radius: 6px;
+
+    box-shadow: none;
+
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.premium-admin :is(
+    .aov-refresh-button,
+    .aci-primary-button,
+    .arp-primary-button,
+    .arp-refresh-button,
+    .asp-refresh
+):hover:not(:disabled) {
+    background: var(--cc-emerald);
+    border-color: var(--cc-emerald);
+    color: var(--cc-white);
+}
+
+.premium-admin :is(
+    .aci-secondary-button,
+    .aci-edit-button,
+    .arp-secondary-button,
+    .asp-cancel
+) {
+    background: var(--cc-white);
+    color: var(--cc-forest);
+
+    border: 1px solid var(--cc-border);
+    border-radius: 6px;
+}
+
+.premium-admin :is(
+    .aci-secondary-button,
+    .aci-edit-button,
+    .arp-secondary-button,
+    .asp-cancel
+):hover:not(:disabled) {
+    background: var(--cc-ivory);
+    border-color: var(--cc-gold);
+}
+
+.premium-admin :is(
+    .aci-danger-button,
+    .asp-confirm
+) {
+    background: var(--cc-danger);
+    color: var(--cc-white);
+
+    border-color: var(--cc-danger);
+    border-radius: 6px;
+}
+
+.premium-admin :is(
+    .aci-delete-button,
+    .asp-delete-button
+) {
+    background: #fff3f3;
+    color: var(--cc-danger);
+
+    border: 1px solid #eacaca;
+    border-radius: 6px;
+}
+
+.premium-admin :is(
+    .aci-clear-button,
+    .aci-details-button,
+    .arp-clear-button,
+    .aov-text-button
+) {
+    color: var(--cc-gold-dark);
+}
+
+/* =====================================================
+   10. SEARCH AND FILTERING
+===================================================== */
+
+.premium-admin :is(
+    .aci-search,
+    .arp-search,
+    .asp-search,
+    .asp-filter
+) {
+    background: var(--cc-white);
+
+    border-color: var(--cc-border);
+    border-radius: 6px;
+}
+
+.premium-admin :is(
+    .aci-search,
+    .arp-search,
+    .asp-search
+):focus-within {
+    border-color: var(--cc-gold-dark);
+
+    box-shadow:
+        0 0 0 3px rgba(198, 166, 107, 0.12);
+}
+
+.premium-admin :is(
+    .aci-toolbar,
+    .arp-toolbar,
+    .asp-toolbar
+) select {
+    background: var(--cc-white);
+    color: var(--cc-forest);
+
+    border-color: var(--cc-border);
+    border-radius: 6px;
+}
+
+.premium-admin :is(
+    .aci-result-count,
+    .arp-result-count,
+    .asp-live-label
+) {
+    background: #e9e0ce;
+    color: var(--cc-gold-dark);
+
+    border-radius: 5px;
+
+    font-weight: 700;
+}
+
+/* =====================================================
+   11. CAMPUS RESOURCE MANAGEMENT
+===================================================== */
+
+.premium-admin .aci-category-card {
+    background: var(--cc-white);
+    border-color: var(--cc-border);
+}
+
+.premium-admin .aci-category-card:hover,
+.premium-admin .aci-category-card.aci-category-active {
+    background: #eee8da;
+    border-color: var(--cc-gold);
+}
+
+.premium-admin .aci-category-card.aci-category-active {
+    box-shadow: 0 0 0 2px rgba(198, 166, 107, 0.1);
+}
+
+.premium-admin .aci-category-name {
+    color: var(--cc-forest);
+}
+
+.premium-admin .aci-resource-grid {
+    background: var(--cc-surface);
+}
+
+.premium-admin .aci-resource-card {
+    background: var(--cc-white);
+
+    border: 1px solid var(--cc-border);
+    border-radius: 10px;
+}
+
+.premium-admin .aci-resource-card:hover {
+    border-color: var(--cc-gold);
+    box-shadow: var(--cc-shadow-medium);
+}
+
+.premium-admin .aci-resource-card h3 {
+    color: var(--cc-forest);
+
+    font-family: var(--cc-font-heading);
+    font-size: 23px;
+    font-weight: 500;
+}
+
+.premium-admin :is(
+    .aci-resource-meta,
+    .aci-resource-footer,
+    .aci-detail-grid,
+    .aci-delete-summary
+) {
+    background: var(--cc-surface);
+    border-color: var(--cc-border);
+}
+
+/* =====================================================
+   12. PUBLICATION MODERATION
+===================================================== */
+
+.premium-admin .asp-post-title {
+    color: var(--cc-forest);
+    font-weight: 750;
+}
+
+.premium-admin .asp-avatar {
+    background: var(--cc-forest);
+    color: var(--cc-gold);
+}
+
+.premium-admin .asp-type {
+    border-radius: 4px;
+}
+
+.premium-admin .asp-have {
+    background: var(--cc-forest);
+    color: var(--cc-gold);
+}
+
+.premium-admin .asp-need {
+    background: #eee4cf;
+    color: var(--cc-gold-dark);
+}
+
+.premium-admin .asp-panel-footer {
+    background: var(--cc-surface);
+    border-color: var(--cc-border);
+}
+
+/* =====================================================
+   13. COMMUNITY REPORTS
+===================================================== */
+
+.premium-admin .arp-report-list {
+    background: var(--cc-surface);
+}
+
+.premium-admin .arp-report-card {
+    background: var(--cc-white);
+
+    border-color: var(--cc-border);
+    border-radius: 10px;
+}
+
+.premium-admin .arp-report-card:hover {
+    border-color: var(--cc-gold);
+}
+
+.premium-admin .arp-target-icon {
+    background: #eee4d0;
+    color: var(--cc-gold-dark);
+
+    border-radius: 9px;
+}
+
+.premium-admin .arp-report-reason {
+    color: var(--cc-ink);
+    overflow-wrap: anywhere;
+}
+
+.premium-admin :is(
+    .arp-status-pending,
+    .aov-status-pending
+) {
+    background: #eee4cf;
+    color: var(--cc-gold-dark);
+}
+
+.premium-admin :is(
+    .arp-status-resolved,
+    .aov-status-resolved
+) {
+    background: #e4eee0;
+    color: var(--cc-emerald);
+}
+
+.premium-admin :is(
+    .arp-report-footer,
+    .arp-detail-grid,
+    .arp-confirm-summary,
+    .arp-snapshot
+) {
+    background: var(--cc-surface);
+    border-color: var(--cc-border);
+}
+
+/* =====================================================
+   14. MODALS AND ADMINISTRATION FORMS
+===================================================== */
+
+.premium-admin :is(
+    .aci-modal-overlay,
+    .arp-modal-overlay,
+    .asp-modal-overlay
+) {
+    background: rgba(12, 32, 27, 0.75);
+    backdrop-filter: blur(7px);
+}
+
+.premium-admin :is(
+    .aci-modal,
+    .arp-modal,
+    .asp-modal
+) {
+    background: var(--cc-surface);
+
+    border: 1px solid var(--cc-border);
+    border-radius: 15px;
+
+    box-shadow: var(--cc-shadow-large);
+}
+
+.premium-admin :is(
+    .aci-modal-header,
+    .arp-modal-header
+) {
+    background: var(--cc-forest);
+    color: var(--cc-ivory);
+
+    border-bottom: 1px solid var(--cc-gold);
+}
+
+.premium-admin :is(
+    .aci-modal-header,
+    .arp-modal-header
+) h2 {
+    color: var(--cc-ivory);
+
+    font-family: var(--cc-font-heading);
+    font-size: 27px;
+    font-weight: 400;
+}
+
+.premium-admin :is(
+    .aci-modal-header,
+    .arp-modal-header
+) p {
+    color: #c3d0c6;
+}
+
+.premium-admin :is(
+    .aci-close-button,
+    .arp-close-button
+) {
+    background: transparent;
+    color: var(--cc-gold);
+
+    border: 1px solid rgba(198, 166, 107, 0.45);
+    border-radius: 50%;
+}
+
+.premium-admin :is(
+    .aci-close-button,
+    .arp-close-button
+):hover:not(:disabled) {
+    background: var(--cc-gold);
+    color: var(--cc-forest);
+}
+
+.premium-admin :is(
+    .aci-modal-footer,
+    .arp-modal-footer
+) {
+    background: var(--cc-ivory);
+    border-color: var(--cc-border);
+}
+
+.premium-admin .aci-field > span {
+    color: var(--cc-forest);
+}
+
+.premium-admin .aci-field :is(
+    input,
+    select,
+    textarea
+) {
+    background: var(--cc-white);
+    color: var(--cc-ink);
+
+    border-color: var(--cc-border);
+    border-radius: 6px;
+}
+
+.premium-admin .aci-field :is(
+    input,
+    select,
+    textarea
+):focus {
+    border-color: var(--cc-gold-dark);
+
+    box-shadow:
+        0 0 0 3px rgba(198, 166, 107, 0.12);
+}
+
+.premium-admin :is(
+    .aci-form-notice,
+    .arp-confirm-notice,
+    .arp-snapshot-note
+) {
+    background: #eee8d9;
+    color: var(--cc-forest);
+
+    border-color: #e1d4b8;
+}
+
+/* =====================================================
+   15. FEEDBACK AND EMPTY STATES
+===================================================== */
+
+.premium-admin :is(
+    .aci-empty-icon,
+    .arp-empty-icon,
+    .asp-empty-icon
+) {
+    background: #e9e0ce;
+    color: var(--cc-gold-dark);
+
+    border-color: var(--cc-gold);
+}
+
+.premium-admin :is(
+    .aci-empty,
+    .arp-empty,
+    .asp-empty
+) h3 {
+    color: var(--cc-forest);
+
+    font-family: var(--cc-font-heading);
+    font-size: 25px;
+    font-weight: 400;
+}
+
+.premium-admin .admin-error {
+    padding: 14px 17px;
+
+    background: #fff2f2;
+    color: var(--cc-danger);
+
+    border: 1px solid #ebcaca;
+    border-radius: 7px;
+}
+
+/* =====================================================
+   16. ACCESSIBILITY
+===================================================== */
+
+.premium-admin :is(
+    button,
+    input,
+    select,
+    textarea,
+    a
+):focus-visible {
+    outline: 2px solid var(--cc-gold-dark);
+    outline-offset: 3px;
+}
+
+.premium-admin button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.premium-admin .admin-sidebar button:focus-visible {
+    outline-color: var(--cc-gold);
+}
+
+/* =====================================================
+   17. RESPONSIVE DESIGN
+===================================================== */
+
+@media (max-width: 1100px) {
+
+    .premium-admin .admin-sidebar {
+        width: 220px;
+        padding: 27px 14px;
+    }
+
+    .premium-admin .admin-logo {
+        font-size: 21px;
+    }
+
+    .premium-admin .admin-main {
+        padding: 28px 22px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .admin-container.premium-admin {
+        flex-direction: column;
+    }
+
+    .premium-admin .admin-sidebar {
+        position: static;
+
+        width: 100%;
+        height: auto;
+
+        padding: 20px;
+
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .premium-admin-brand,
+    .premium-admin-menu-label {
+        grid-column: 1 / -1;
+    }
+
+    .premium-admin-brand {
+        padding-bottom: 18px;
+        margin-bottom: 0;
+    }
+
+    .premium-admin .premium-admin-logout {
+        margin-top: 0;
+        padding: 13px 14px;
+
+        border: 1px solid rgba(198, 166, 107, 0.3);
+        border-radius: 6px;
+    }
+
+    .premium-admin .admin-main {
+        padding: 25px 16px;
+    }
+
+    .premium-admin .admin-header h1 {
+        font-size: 37px;
+    }
+
+    .premium-admin .admin-section {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 420px) {
+
+    .premium-admin .admin-sidebar {
+        padding: 15px;
+    }
+
+    .premium-admin .admin-nav-button {
+        gap: 8px;
+        padding: 11px 9px;
+        font-size: 11px;
+    }
+
+    .premium-admin-header-top {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .premium-admin *,
+    .premium-admin *::before,
+    .premium-admin *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

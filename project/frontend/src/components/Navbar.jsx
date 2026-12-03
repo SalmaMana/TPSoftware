@@ -1,46 +1,60 @@
 
 import { useState, useEffect } from "react";
+import {
+    Landmark,
+    Menu,
+    X,
+    ArrowUpRight,
+    UserRound
+} from "lucide-react";
+
 import "./Navbar.css";
+
+const links = [
+    { id: "home", label: "Home" },
+    { id: "campus", label: "Discover Campus" },
+    { id: "student-exchange", label: "Skill Exchange" },
+    { id: "about", label: "Our Vision" },
+    { id: "profile", label: "My Profile" }
+];
 
 function Navbar() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [activeSection, setActiveSection] = useState("home");
 
-    const links = [
-        { id: "home", label: "Home" },
-        { id: "campus", label: "Campus" },
-        { id: "student-exchange", label: "Skill Exchange" },
-        { id: "about", label: "About" },
-        { id: "profile", label: "My Profile" }
-    ];
-
-    // Detect the section closest to the top navigation area.
+    // Highlight the section currently visible on screen.
     useEffect(() => {
         function handleScroll() {
             const scrollPosition = window.scrollY + 160;
+
             let currentSection = "home";
+            let closestTop = -Infinity;
 
             for (const link of links) {
                 const section = document.getElementById(link.id);
 
-                if (section && section.offsetTop <= scrollPosition) {
+                if (!section) continue;
+
+                const sectionTop =
+                    section.getBoundingClientRect().top
+                    + window.scrollY;
+
+                if (
+                    sectionTop <= scrollPosition &&
+                    sectionTop >= closestTop
+                ) {
                     currentSection = link.id;
+                    closestTop = sectionTop;
                 }
-            }
-
-            // Highlight the last section when reaching the bottom.
-            const isAtBottom =
-                window.innerHeight + window.scrollY >=
-                document.documentElement.scrollHeight - 5;
-
-            if (isAtBottom) {
-                currentSection = "profile";
             }
 
             setActiveSection(currentSection);
         }
 
-        window.addEventListener("scroll", handleScroll);
+        window.addEventListener("scroll", handleScroll, {
+            passive: true
+        });
+
         window.addEventListener("resize", handleScroll);
 
         handleScroll();
@@ -51,13 +65,12 @@ function Navbar() {
         };
     }, []);
 
-    // Close the mobile menu after selecting a link.
     function handleLinkClick(sectionId) {
         setMenuOpen(false);
         setActiveSection(sectionId);
     }
 
-    // Close the menu when the Escape key is pressed.
+    // Close mobile navigation with Escape.
     useEffect(() => {
         function handleKeyDown(event) {
             if (event.key === "Escape") {
@@ -74,13 +87,25 @@ function Navbar() {
 
     return (
         <header className="navbar">
+
             <a
                 href="#home"
                 className="navbar-brand"
                 onClick={() => handleLinkClick("home")}
             >
-                <span className="navbar-brand-icon">C</span>
-                <span>CompusConnect</span>
+                <span className="navbar-brand-icon">
+                    <Landmark size={25} strokeWidth={1.4} />
+                </span>
+
+                <span className="navbar-brand-text">
+                    <span className="navbar-wordmark">
+                        CompusConnect<span>.</span>
+                    </span>
+
+                    <span className="navbar-brand-caption">
+                        UM6P — RABAT
+                    </span>
+                </span>
             </a>
 
             <button
@@ -93,9 +118,12 @@ function Navbar() {
                 }
                 aria-expanded={menuOpen}
                 aria-controls="main-navigation"
-                onClick={() => setMenuOpen((previous) => !previous)}
+                onClick={() => setMenuOpen(previous => !previous)}
             >
-                {menuOpen ? "✕" : "☰"}
+                {menuOpen
+                    ? <X size={25} strokeWidth={1.6} />
+                    : <Menu size={25} strokeWidth={1.6} />
+                }
             </button>
 
             <nav
@@ -105,21 +133,41 @@ function Navbar() {
                 }`}
                 aria-label="Main navigation"
             >
-                {links.map((link) => (
+                {links.map(link => (
                     <a
                         key={link.id}
                         href={`#${link.id}`}
-                        className={
+                        className={[
+                            "navbar-link",
                             activeSection === link.id
-                                ? "navbar-link navbar-link-active"
-                                : "navbar-link"
-                        }
+                                ? "navbar-link-active"
+                                : "",
+                            link.id === "profile"
+                                ? "navbar-profile-link"
+                                : ""
+                        ].filter(Boolean).join(" ")}
                         aria-current={
-                            activeSection === link.id ? "location" : undefined
+                            activeSection === link.id
+                                ? "location"
+                                : undefined
                         }
                         onClick={() => handleLinkClick(link.id)}
                     >
+                        {link.id === "profile" && (
+                            <UserRound
+                                size={16}
+                                strokeWidth={1.7}
+                            />
+                        )}
+
                         {link.label}
+
+                        {link.id === "profile" && (
+                            <ArrowUpRight
+                                size={15}
+                                strokeWidth={1.7}
+                            />
+                        )}
                     </a>
                 ))}
             </nav>

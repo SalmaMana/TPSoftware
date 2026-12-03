@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import MessagingModal from "../components/exchange/MessagingModal";
 import ReportModal from "../components/exchange/ReportModal";
 import { proposeSession } from "../services/sessionService";
@@ -20,6 +20,35 @@ import {
 } from "../services/messageService";
 
 import "./SkillExchange.css";
+import "./PremiumExchange.css";
+
+import {
+    GraduationCap,
+    BookOpen,
+    ArrowUpRight,
+    Code2,
+    Calculator,
+    Languages,
+    FlaskConical,
+    Palette,
+    Lightbulb,
+    MessagesSquare,
+    LockKeyhole
+} from "lucide-react";
+
+const skillIcons = {
+    Programming: Code2,
+    Mathematics: Calculator,
+    Languages: Languages,
+    Science: FlaskConical,
+    Design: Palette,
+    Other: Lightbulb
+};
+
+function ExchangeSkillIcon({ category }) {
+    const Icon = skillIcons[category] || Lightbulb;
+    return <Icon size={48} strokeWidth={1.1} />;
+}
 
 
 // Sort inbox conversations by the timestamp of their latest message.
@@ -486,10 +515,10 @@ setUnreadCounts(counts);
     // ==========================================
 
     // Open an empty form to create a post.
-    function openCreateModal() {
+    function openCreateModal(type = "NEED") {
 
         setEditingPost(null);
-        setFormData(emptyForm);
+        setFormData({ ...emptyForm, postType: type });
         setError("");
         setShowFormModal(true);
     }
@@ -1095,14 +1124,38 @@ setUnreadCounts((previous) => ({
 
             <section
                 id="student-exchange"
-                className="exchange-section"
+                className="exchange-section exchange-premium"
             >
 
-                <h2>Student Exchange</h2>
+                <div className="exchange-editorial-heading">
+    <div>
+        <span className="cc-eyebrow">
+            02 - THE KNOWLEDGE EXCHANGE
+        </span>
 
-                <p className="exchange-empty">
-                    Please sign in to access Student Exchange.
-                </p>
+        <h2>
+            Share knowledge.
+            <em>Grow together.</em>
+        </h2>
+    </div>
+</div>
+
+<div className="exchange-member-preview">
+    <LockKeyhole size={36} strokeWidth={1.2} />
+
+    <h3>Great minds grow together.</h3>
+
+    <p>
+        Sign in to discover skills, meet learning partners,
+        and exchange knowledge with other students.
+    </p>
+
+    <a href="#account" className="exchange-member-link">
+        Access your account <ArrowUpRight size={18} />
+    </a>
+</div>
+
+                
 
             </section>
         );
@@ -1112,15 +1165,72 @@ setUnreadCounts((previous) => ({
 
         <section
             id="student-exchange"
-            className="exchange-section"
+            className="exchange-section exchange-premium"
         >
 
-            {/* Section heading */}
-            <h2>Student Exchange</h2>
+            <div className="exchange-editorial-heading">
 
-            <p className="exchange-subtitle">
-                Share your skills, find help, and learn together.
-            </p>
+    <div>
+        <span className="cc-eyebrow">
+            02 - THE KNOWLEDGE EXCHANGE
+        </span>
+
+        <h2>
+            Share knowledge.
+            <em>Grow together.</em>
+        </h2>
+    </div>
+
+    <p>
+        Everyone has something to teach.
+        Everyone has something to learn.
+        Find your next opportunity within
+        the UM6P community.
+    </p>
+
+</div>
+
+<div className="exchange-opportunities">
+
+    <button
+        type="button"
+        className="exchange-opportunity offer"
+        onClick={() => openCreateModal("HAVE")}
+        disabled={loading || saving}
+    >
+        <GraduationCap size={42} strokeWidth={1.2} />
+
+        <h3>Share a skill.</h3>
+
+        <p>
+            Turn your knowledge into someone else's opportunity.
+        </p>
+
+        <span>
+            Offer a skill <ArrowUpRight size={18} />
+        </span>
+    </button>
+
+    <button
+        type="button"
+        className="exchange-opportunity seek"
+        onClick={() => openCreateModal("NEED")}
+        disabled={loading || saving}
+    >
+        <BookOpen size={42} strokeWidth={1.2} />
+
+        <h3>Learn a skill.</h3>
+
+        <p>
+            Find someone who can help you take your next step.
+        </p>
+
+        <span>
+            Request a skill <ArrowUpRight size={18} />
+        </span>
+    </button>
+
+</div>
             {/* Category filter */}
 
             {/* Search and filtering controls */}
@@ -1194,7 +1304,7 @@ setUnreadCounts((previous) => ({
                             aria-pressed={selectedType === type}
                             onClick={() => setSelectedType(type)}
                         >
-                            {type === "ALL" ? "All Posts" : type}
+                            {type === "ALL" ? "All posts" : type === "NEED" ? "Seeking skills" : "Offering skills"}
                         </button>
 
                     ))}
@@ -1208,7 +1318,7 @@ setUnreadCounts((previous) => ({
                 {/* Create post button */}
                 <button
                     className="exchange-create-btn"
-                    onClick={openCreateModal}
+                    onClick={() => openCreateModal()}
                     disabled={loading || saving}
                 >
                     + Create Post
@@ -1221,7 +1331,7 @@ setUnreadCounts((previous) => ({
 
                 <div className="exchange-inbox-header">
                     <div>
-                        <h3>Messages</h3>
+                        <h3><MessagesSquare size={25} strokeWidth={1.4} /> Your conversations</h3>
                         <p>Your conversations with other students</p>
                     </div>
                     <span className="exchange-inbox-count">
@@ -1375,7 +1485,7 @@ setUnreadCounts((previous) => ({
                 {sortedPosts.map((post) => (
 
                     <div
-                        className="exchange-card"
+                        className={`exchange-card exchange-card-${post.postType.toLowerCase()}`}
                         key={post.postId}
                     >
 
@@ -1404,7 +1514,22 @@ setUnreadCounts((previous) => ({
                             </span>
                         )}
 
-                        {/* Post information */}
+                        <div className="exchange-skill-art">
+    <ExchangeSkillIcon category={post.category} />
+
+    <span>
+        {post.category || "General knowledge"}
+    </span>
+
+    <span
+        className="exchange-art-decoration"
+        aria-hidden="true"
+    >
+        {post.postType === "NEED" ? "N" : "H"}
+    </span>
+</div>
+
+{/* Post information */}
                         <h3>{post.title}</h3>
 
                         <p className="exchange-card-description">{post.description}</p>
@@ -2049,15 +2174,50 @@ setUnreadCounts((previous) => ({
                                     <p>{post.description}</p>
 
                                     {/* Real matching score */}
-                                    <div className="exchange-match-count">
+                                    
+<div className="exchange-match-count">
 
-                                        Matching score:{" "}
+    <div className="premium-match-score-heading">
 
-                                        {Number(
-                                            post.matchingScore
-                                        ).toFixed(1)}%
+        <span>Matching score</span>
 
-                                    </div>
+        <strong>
+            {Number(post.matchingScore).toFixed(1)}%
+        </strong>
+
+    </div>
+
+    <div
+        className="premium-match-track"
+        role="progressbar"
+        aria-label="Matching score"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.max(
+            0,
+            Math.min(100, Number(post.matchingScore) || 0)
+        )}
+    >
+        <div
+            className="premium-match-fill"
+            style={{
+                width: `${Math.max(
+                    0,
+                    Math.min(
+                        100,
+                        Number(post.matchingScore) || 0
+                    )
+                )}%`
+            }}
+        />
+    </div>
+
+    <span className="premium-match-note">
+        Based on complementary skills and shared keywords
+    </span>
+
+</div>
+
                                     {/* Explanation of why the posts match */}
 {post.sharedKeywords?.length > 0 && (
 

@@ -56,11 +56,18 @@ function MySkillExchangePosts({ token, studentId }) {
     }, [token, studentId]);
 
     function getPostType(post) {
-        const type = post.type ?? post.postType ?? "POST";
+    const type = post.postType ?? post.type;
 
-        return String(type).replaceAll("_", " ");
+    if (type === "HAVE") {
+        return "Offering a skill";
     }
 
+    if (type === "NEED") {
+        return "Seeking a skill";
+    }
+
+    return "Publication";
+    }
     function getPostTitle(post) {
         return post.title || post.name || "Untitled post";
     }
@@ -95,7 +102,11 @@ function MySkillExchangePosts({ token, studentId }) {
                             key={post.id ?? post.postId ?? index}
                         >
                             <div className="my-post-header">
-                                <span className="my-post-type">
+                                <span
+                                   className={`my-post-type ${String(
+                                   post.postType ?? post.type ?? ""
+                                   ).toLowerCase()}`}
+                                >
                                     {getPostType(post)}
                                 </span>
 

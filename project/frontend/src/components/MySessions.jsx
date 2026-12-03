@@ -16,63 +16,132 @@ import {
 
 import "./MySessions.css";
 
+
 function MySessions({ token, studentId, onReviewSubmitted }) {
 
-    // Store the student's sessions and reviews
+    // =================================================
+    // 1. COMPONENT STATE
+    // =================================================
+
+    // Store the student's sessions and reviews.
     const [sessions, setSessions] = useState([]);
     const [reviewedSessionIds, setReviewedSessionIds] = useState([]);
 
-    // Loading and error states
+    // Loading and error states.
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [reviewsError, setReviewsError] = useState("");
 
-    // Review form states
+    // Review form states.
     const [activeSessionId, setActiveSessionId] = useState(null);
     const [rating, setRating] = useState(5);
     const [comment, setComment] = useState("");
 
-    // Review submission states
+    // Review submission states.
     const [submitting, setSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState("");
 
-    // Session action states
+    // Session action states.
     const [sessionActionLoading, setSessionActionLoading] = useState(null);
     const [sessionActionError, setSessionActionError] = useState("");
 
-    // Reload sessions and reviews
+
+    // =================================================
+    // 2. LOAD SESSIONS AND REVIEWS
+    // =================================================
+
     const loadData = async () => {
+
         try {
+
             setLoading(true);
             setError("");
+            setReviewsError("");
 
-            const [sessionsData, reviewsData] = await Promise.all([
-                getMySessions(token),
-                getMyReviews(token)
-            ]);
+            // Retrieve sessions and reviews independently.
+            // If the Reviews API fails, sessions remain accessible.
+            const [sessionsResult, reviewsResult] =
+                await Promise.allSettled([
+                    getMySessions(token),
+                    getMyReviews(token)
+                ]);
 
-            setSessions(Array.isArray(sessionsData) ? sessionsData : []);
+            // Handle the sessions response.
+            if (
+                sessionsResult.status === "fulfilled" &&
+                Array.isArray(sessionsResult.value)
+            ) {
 
-            const reviewedIds = Array.isArray(reviewsData)
-                ? reviewsData.map(review => String(review.sessionId))
-                : [];
+                setSessions(sessionsResult.value);
 
-            setReviewedSessionIds(reviewedIds);
+            } else {
+
+                setSessions([]);
+
+                setError(
+                    sessionsResult.reason?.message ||
+                    "Unable to load your sessions."
+                );
+
+            }
+
+            // Handle the reviews response separately.
+            if (
+                reviewsResult.status === "fulfilled" &&
+                Array.isArray(reviewsResult.value)
+            ) {
+
+                const reviewedIds = reviewsResult.value.map(
+                    review => String(review.sessionId)
+                );
+
+                setReviewedSessionIds(reviewedIds);
+
+            } else {
+
+                setReviewedSessionIds([]);
+
+                setReviewsError(
+                    "Unable to retrieve your reviews. " +
+                    "Your sessions are still available, " +
+                    "but review submission is temporarily disabled."
+                );
+
+            }
 
         } catch (err) {
+
             console.error("Error loading sessions:", err);
-            setError(err.message || "Unable to load your sessions.");
+
+            setError(
+                err.message || "Unable to load your sessions."
+            );
+
         } finally {
+
             setLoading(false);
+
         }
+
     };
 
+
+    // Load the student's data when the component opens.
     useEffect(() => {
+
         loadData();
+
     }, [token]);
 
-    // Accept an incoming proposal
+
+    // =================================================
+    // 3. ACCEPT A SESSION
+    // =================================================
+
     const handleAcceptSession = async (sessionId) => {
+
         try {
+
             setSessionActionLoading(sessionId);
             setSessionActionError("");
 
@@ -81,18 +150,30 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
             await loadData();
 
         } catch (err) {
+
             console.error("Error accepting session:", err);
+
             setSessionActionError(
                 err.message || "Unable to accept this session."
             );
+
         } finally {
+
             setSessionActionLoading(null);
+
         }
+
     };
 
-    // Reject an incoming proposal
+
+    // =================================================
+    // 4. REJECT A SESSION
+    // =================================================
+
     const handleRejectSession = async (sessionId) => {
+
         try {
+
             setSessionActionLoading(sessionId);
             setSessionActionError("");
 
@@ -101,36 +182,60 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
             await loadData();
 
         } catch (err) {
+
             console.error("Error rejecting session:", err);
+
             setSessionActionError(
                 err.message || "Unable to reject this session."
             );
+
         } finally {
+
             setSessionActionLoading(null);
+
         }
+
     };
 
-    // Complete an accepted session
+
+    // =================================================
+    // 5. COMPLETE A SESSION
+    // =================================================
+
     const handleCompleteSession = async (sessionId) => {
+
         try {
+
             setSessionActionLoading(sessionId);
             setSessionActionError("");
 
             await completeSession(sessionId, token);
+
             await loadData();
 
         } catch (err) {
+
             console.error("Error completing session:", err);
+
             setSessionActionError(
                 err.message || "Unable to complete this session."
             );
+
         } finally {
+
             setSessionActionLoading(null);
+
         }
+
     };
 
-    // Cancel a session
+
+    // =================================================
+    // 6. CANCEL A SESSION
+    // =================================================
+
     const handleCancelSession = async (sessionId) => {
+
         const confirmed = window.confirm(
             "Are you sure you want to cancel this session?"
         );
@@ -138,49 +243,107 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
         if (!confirmed) return;
 
         try {
+
             setSessionActionLoading(sessionId);
             setSessionActionError("");
 
             await cancelSession(sessionId, token);
+
             await loadData();
 
         } catch (err) {
+
             console.error("Error cancelling session:", err);
+
             setSessionActionError(
                 err.message || "Unable to cancel this session."
             );
+
         } finally {
+
             setSessionActionLoading(null);
+
         }
+
     };
 
 
-    // Open the review form
+    // =================================================
+    // 7. REVIEW FORM MANAGEMENT
+    // =================================================
+
+    // Open the review form.
     const openReviewForm = (sessionId) => {
+
+        // Prevent review submission if existing reviews
+        // could not be retrieved.
+        if (reviewsError) return;
+
         setActiveSessionId(sessionId);
         setRating(5);
         setComment("");
         setSubmitError("");
+
     };
 
-    // Close the review form
+
+    // Close the review form.
     const closeReviewForm = () => {
+
         setActiveSessionId(null);
         setRating(5);
         setComment("");
         setSubmitError("");
+
     };
 
-    // Submit a review
+
+    // =================================================
+    // 8. SUBMIT A REVIEW
+    // =================================================
+
     const handleSubmitReview = async (event, sessionId) => {
+
         event.preventDefault();
 
-        if (rating < 1 || rating > 5) {
-            setSubmitError("Please select a rating between 1 and 5.");
+        // Review information must be available.
+        if (reviewsError) {
+
+            setSubmitError(
+                "Review information is temporarily unavailable."
+            );
+
             return;
+
+        }
+
+        // Prevent repeated submissions.
+        if (submitting) return;
+
+        // Prevent duplicate reviews.
+        if (reviewedSessionIds.includes(String(sessionId))) {
+
+            setSubmitError(
+                "You have already reviewed this session."
+            );
+
+            return;
+
+        }
+
+        // Validate the rating.
+        if (rating < 1 || rating > 5) {
+
+            setSubmitError(
+                "Please select a rating between 1 and 5."
+            );
+
+            return;
+
         }
 
         try {
+
             setSubmitting(true);
             setSubmitError("");
 
@@ -193,6 +356,7 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
                 token
             );
 
+            // Mark this session as reviewed.
             setReviewedSessionIds(previous => [
                 ...previous,
                 String(sessionId)
@@ -200,101 +364,215 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
 
             closeReviewForm();
 
+            // Notify the parent component to refresh profile data.
             if (onReviewSubmitted) {
+
                 onReviewSubmitted();
+
             }
 
         } catch (err) {
+
             console.error("Error submitting review:", err);
+
             setSubmitError(
                 err.message || "Unable to submit your review."
             );
+
         } finally {
+
             setSubmitting(false);
+
         }
+
     };
 
-    // Display a readable date
+
+    // =================================================
+    // 9. DATE FORMATTING
+    // =================================================
+
     const formatDate = (dateValue) => {
+
         if (!dateValue) {
+
             return "Date not specified";
+
         }
 
         const date = new Date(dateValue);
 
         if (Number.isNaN(date.getTime())) {
+
             return "Date not available";
+
         }
 
         return date.toLocaleString();
+
     };
 
-    // Loading state
+
+    // =================================================
+    // 10. LOADING STATE
+    // =================================================
+
     if (loading) {
+
         return (
+
             <section className="my-sessions">
+
                 <h2>My Sessions</h2>
+
                 <p className="sessions-message">
                     Loading your sessions...
                 </p>
+
             </section>
+
         );
+
     }
 
-    // Error state
+
+    // =================================================
+    // 11. SESSIONS ERROR STATE
+    // =================================================
+
+    // Only display this full-page error when retrieving
+    // the sessions themselves has failed.
+
     if (error) {
+
         return (
+
             <section className="my-sessions">
+
                 <h2>My Sessions</h2>
 
-                <p className="sessions-error">
+                <p className="sessions-error" role="alert">
+
                     {error}
+
                 </p>
 
                 <button
+                    type="button"
                     className="sessions-retry-button"
                     onClick={loadData}
                 >
+
                     Try Again
+
                 </button>
+
             </section>
+
         );
+
     }
 
+
+    // =================================================
+    // 12. MAIN USER INTERFACE
+    // =================================================
+
     return (
+
         <section className="my-sessions">
 
+            {/* PAGE HEADER */}
+
             <div className="sessions-header">
+
                 <div>
+
                     <h2>My Sessions</h2>
+
                     <p>
                         Manage your skill exchange sessions
                         and review completed exchanges.
                     </p>
+
                 </div>
 
                 <span className="sessions-count">
+
                     {sessions.length}{" "}
-                    {sessions.length === 1 ? "session" : "sessions"}
+
+                    {sessions.length === 1
+                        ? "session"
+                        : "sessions"}
+
                 </span>
+
             </div>
 
-            {sessionActionError && (
-                <p className="sessions-error" role="alert">
-                    {sessionActionError}
-                </p>
+
+            {/* REVIEWS API ERROR */}
+
+            {/* A review error does not block the sessions page. */}
+
+            {reviewsError && (
+
+                <div role="alert">
+
+                    <p className="sessions-error">
+
+                        {reviewsError}
+
+                    </p>
+
+                    <button
+                        type="button"
+                        className="sessions-retry-button"
+                        onClick={loadData}
+                    >
+
+                        Retry
+
+                    </button>
+
+                </div>
+
             )}
+
+
+            {/* SESSION ACTION ERROR */}
+
+            {sessionActionError && (
+
+                <p
+                    className="sessions-error"
+                    role="alert"
+                >
+
+                    {sessionActionError}
+
+                </p>
+
+            )}
+
+
+            {/* EMPTY STATE */}
 
             {sessions.length === 0 ? (
 
                 <div className="sessions-empty">
+
                     <h3>No sessions yet</h3>
+
                     <p>
                         Your skill exchange sessions will appear here.
                     </p>
+
                 </div>
 
             ) : (
+
+
+                /* SESSION LIST */
 
                 <div className="sessions-list">
 
@@ -302,29 +580,36 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
 
                         const sessionId = session.sessionId;
 
-                        const isReviewed = reviewedSessionIds.includes(
-                            String(sessionId)
-                        );
+                        // Determine whether the student has
+                        // already submitted a review.
+                        const isReviewed =
+                            reviewedSessionIds.includes(
+                                String(sessionId)
+                            );
 
                         const isCompleted =
                             session.status === "COMPLETED";
 
-                        // Identify the other participant
+                        // Identify the current student's role.
                         const isProposer =
-                            String(session.proposerId) === String(studentId);
+                            String(session.proposerId) ===
+                            String(studentId);
 
-                        const isIncoming =
-                            !isProposer;
+                        const isIncoming = !isProposer;
 
                         const isPending =
                             session.status === "PENDING";
 
+                        // Determine whether the review form is open.
                         const isFormOpen =
-                            String(activeSessionId) === String(sessionId);
+                            String(activeSessionId) ===
+                            String(sessionId);
 
+                        // Identify the other participant.
                         const partnerName = isProposer
                             ? session.receiverName
                             : session.proposerName;
+
 
                         return (
 
@@ -333,17 +618,30 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
                                 key={sessionId}
                             >
 
+
+                                {/* SESSION INFORMATION */}
+
                                 <div className="session-card-header">
 
                                     <div>
+
                                         <h3>
+
                                             Session with{" "}
-                                            {partnerName || "Your exchange partner"}
+
+                                            {partnerName ||
+                                                "Your exchange partner"}
+
                                         </h3>
 
                                         <p className="session-date">
-                                            {formatDate(session.scheduledAt)}
+
+                                            {formatDate(
+                                                session.scheduledAt
+                                            )}
+
                                         </p>
+
                                     </div>
 
                                     <span
@@ -351,18 +649,29 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
                                             session.status
                                         ).toLowerCase()}`}
                                     >
+
                                         {session.status}
+
                                     </span>
 
                                 </div>
 
+
+                                {/* SESSION DESCRIPTION */}
+
                                 {session.details && (
+
                                     <p className="session-details">
+
                                         {session.details}
+
                                     </p>
+
                                 )}
 
-                                {/* Incoming proposal actions */}
+
+                                {/* INCOMING SESSION PROPOSAL */}
+
                                 {isIncoming && isPending && (
 
                                     <div className="session-actions">
@@ -373,6 +682,7 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
                                         </p>
 
                                         <button
+                                            type="button"
                                             className="accept-session-button"
                                             onClick={() =>
                                                 handleAcceptSession(sessionId)
@@ -381,12 +691,15 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
                                                 sessionActionLoading !== null
                                             }
                                         >
+
                                             {sessionActionLoading === sessionId
                                                 ? "Processing..."
                                                 : "Accept"}
+
                                         </button>
 
                                         <button
+                                            type="button"
                                             className="reject-session-button"
                                             onClick={() =>
                                                 handleRejectSession(sessionId)
@@ -395,9 +708,11 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
                                                 sessionActionLoading !== null
                                             }
                                         >
+
                                             {sessionActionLoading === sessionId
                                                 ? "Processing..."
                                                 : "Reject"}
+
                                         </button>
 
                                     </div>
@@ -405,27 +720,36 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
                                 )}
 
 
-                                {/* Session lifecycle actions */}
+                                {/* SESSION LIFECYCLE ACTIONS */}
+
                                 {(session.status === "PENDING" ||
                                     session.status === "ACCEPTED") && (
 
                                     <div className="session-actions">
 
                                         {session.status === "ACCEPTED" && (
+
                                             <button
+                                                type="button"
                                                 className="complete-session-button"
                                                 onClick={() =>
-                                                    handleCompleteSession(sessionId)
+                                                    handleCompleteSession(
+                                                        sessionId
+                                                    )
                                                 }
                                                 disabled={
                                                     sessionActionLoading !== null
                                                 }
                                             >
+
                                                 Complete Session
+
                                             </button>
+
                                         )}
 
                                         <button
+                                            type="button"
                                             className="cancel-session-button"
                                             onClick={() =>
                                                 handleCancelSession(sessionId)
@@ -434,7 +758,9 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
                                                 sessionActionLoading !== null
                                             }
                                         >
+
                                             Cancel Session
+
                                         </button>
 
                                     </div>
@@ -442,52 +768,83 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
                                 )}
 
 
+                                {/* REVIEW ACTIONS */}
 
-                                {/* Review actions */}
                                 <div className="session-actions">
 
-                                    {isCompleted && isReviewed ? (
+                                    {reviewsError ? (
+
+                                        <p className="review-unavailable">
+
+                                            Review information is
+                                            temporarily unavailable.
+
+                                        </p>
+
+                                    ) : isCompleted && isReviewed ? (
 
                                         <span className="review-completed">
-                                            You have already reviewed this session.
+
+                                            You have already reviewed
+                                            this session.
+
                                         </span>
 
                                     ) : isCompleted ? (
 
                                         <button
+                                            type="button"
                                             className="leave-review-button"
                                             onClick={() =>
                                                 openReviewForm(sessionId)
                                             }
                                         >
+
                                             Leave a Review
+
                                         </button>
 
                                     ) : (
 
                                         <p className="review-unavailable">
-                                            You can review this session once it is completed.
+
+                                            You can review this session
+                                            once it is completed.
+
                                         </p>
 
                                     )}
 
                                 </div>
 
-                                {/* Review form */}
-                                {isFormOpen && isCompleted && !isReviewed && (
+
+                                {/* REVIEW FORM */}
+
+                                {isFormOpen &&
+                                    isCompleted &&
+                                    !isReviewed &&
+                                    !reviewsError && (
 
                                     <form
                                         className="session-review-form"
                                         onSubmit={(event) =>
-                                            handleSubmitReview(event, sessionId)
+                                            handleSubmitReview(
+                                                event,
+                                                sessionId
+                                            )
                                         }
                                     >
 
                                         <h4>Review this exchange</h4>
 
                                         <label>
+
                                             Your rating
+
                                         </label>
+
+
+                                        {/* STAR RATING */}
 
                                         <div className="rating-selection">
 
@@ -505,56 +862,91 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
                                                         setRating(value)
                                                     }
                                                     aria-label={`Rate ${value} out of 5`}
-                                                    aria-pressed={rating === value}
+                                                    aria-pressed={
+                                                        rating === value
+                                                    }
+                                                    disabled={submitting}
                                                 >
+
                                                     ★
+
                                                 </button>
 
                                             ))}
 
                                             <span>
+
                                                 {rating}/5
+
                                             </span>
 
                                         </div>
 
+
+                                        {/* REVIEW COMMENT */}
+
                                         <label
                                             htmlFor={`review-comment-${sessionId}`}
                                         >
+
                                             Comment (optional)
+
                                         </label>
 
                                         <textarea
                                             id={`review-comment-${sessionId}`}
                                             value={comment}
                                             onChange={(event) =>
-                                                setComment(event.target.value)
+                                                setComment(
+                                                    event.target.value
+                                                )
                                             }
                                             placeholder="Share your experience..."
                                             maxLength={1000}
                                             rows={4}
+                                            disabled={submitting}
                                         />
 
                                         <small>
+
                                             {comment.length}/1000 characters
+
                                         </small>
 
+
+                                        {/* REVIEW SUBMISSION ERROR */}
+
                                         {submitError && (
-                                            <p className="sessions-error">
+
+                                            <p
+                                                className="sessions-error"
+                                                role="alert"
+                                            >
+
                                                 {submitError}
+
                                             </p>
+
                                         )}
+
+
+                                        {/* REVIEW FORM BUTTONS */}
 
                                         <div className="review-form-actions">
 
                                             <button
                                                 type="submit"
                                                 className="submit-review-button"
-                                                disabled={submitting}
+                                                disabled={
+                                                    submitting ||
+                                                    Boolean(reviewsError)
+                                                }
                                             >
+
                                                 {submitting
                                                     ? "Submitting..."
                                                     : "Submit Review"}
+
                                             </button>
 
                                             <button
@@ -563,7 +955,9 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
                                                 onClick={closeReviewForm}
                                                 disabled={submitting}
                                             >
+
                                                 Cancel
+
                                             </button>
 
                                         </div>
@@ -575,6 +969,7 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
                             </article>
 
                         );
+
                     })}
 
                 </div>
@@ -582,7 +977,9 @@ function MySessions({ token, studentId, onReviewSubmitted }) {
             )}
 
         </section>
+
     );
+
 }
 
 export default MySessions;

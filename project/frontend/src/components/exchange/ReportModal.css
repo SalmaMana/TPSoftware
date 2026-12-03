@@ -1,0 +1,470 @@
+
+/* ==========================================
+   1. REPORT OVERLAY
+========================================== */
+
+.report-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+
+/* ==========================================
+   2. REPORT MODAL
+========================================== */
+
+.report-modal {
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 22px;
+    box-shadow: 0 25px 80px rgba(15, 23, 42, 0.25);
+    animation: reportAppear 0.25s ease;
+    box-sizing: border-box;
+}
+
+.report-modal * {
+    box-sizing: border-box;
+}
+
+@keyframes reportAppear {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* ==========================================
+   3. MODAL HEADER
+========================================== */
+
+.report-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.report-header-icon {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fee2e2;
+    border-radius: 14px;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.report-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.report-heading h3 {
+    margin: 0 0 5px;
+    color: #0f172a;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.report-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.report-close {
+    background: transparent;
+    border: none;
+    color: #64748b;
+    font-size: 28px;
+    line-height: 1;
+    padding: 7px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.report-close:hover:not(:disabled) {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+
+/* ==========================================
+   4. REPORT FORM
+========================================== */
+
+.report-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 24px;
+}
+
+
+/* ==========================================
+   5. REPORTED TARGET
+========================================== */
+
+.report-target {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 17px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #dc2626;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+.report-target span {
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.report-target strong {
+    font-size: 16px;
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.report-target p {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   6. FORM FIELDS
+========================================== */
+
+.report-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.report-field label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.report-field label small {
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.report-required {
+    color: #dc2626;
+    margin-left: 4px;
+}
+
+.report-field select,
+.report-field textarea {
+    width: 100%;
+    padding: 13px 14px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    color: #1e293b;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.report-field select {
+    cursor: pointer;
+    min-height: 46px;
+}
+
+.report-field textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.report-field textarea::placeholder {
+    color: #94a3b8;
+}
+
+.report-field select:focus,
+.report-field textarea:focus {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08);
+}
+
+.report-field select:disabled,
+.report-field textarea:disabled {
+    background: #f1f5f9;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   7. CHARACTER COUNTER
+========================================== */
+
+.report-counter {
+    color: #64748b;
+    font-size: 11px;
+    text-align: right;
+}
+
+
+/* ==========================================
+   8. MODERATION NOTICE
+========================================== */
+
+.report-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 14px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    color: #1e40af;
+}
+
+.report-notice span {
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.report-notice p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   9. ERROR MESSAGE
+========================================== */
+
+.report-error {
+    margin: 0;
+    padding: 12px 14px;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   10. FORM ACTION BUTTONS
+========================================== */
+
+.report-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.report-cancel-button,
+.report-submit-button,
+.report-done-button {
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.report-cancel-button {
+    border: 1px solid #cbd5e1;
+    background: white;
+    color: #475569;
+}
+
+.report-cancel-button:hover:not(:disabled) {
+    background: #f8fafc;
+    color: #1e293b;
+}
+
+.report-submit-button {
+    background: #dc2626;
+    color: white;
+    border: 1px solid #dc2626;
+}
+
+.report-submit-button:hover:not(:disabled) {
+    background: #b91c1c;
+    border-color: #b91c1c;
+    transform: translateY(-1px);
+}
+
+.report-modal button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* ==========================================
+   11. SUCCESS CONFIRMATION
+========================================== */
+
+.report-success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 40px 28px;
+    gap: 16px;
+}
+
+.report-success-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #16a34a;
+    border: 6px solid #f0fdf4;
+    font-size: 36px;
+    font-weight: 700;
+}
+
+.report-success h3 {
+    margin: 8px 0 0;
+    color: #0f172a;
+    font-size: 22px;
+}
+
+.report-success p {
+    max-width: 350px;
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.report-done-button {
+    min-width: 140px;
+    margin-top: 10px;
+    background: #2563eb;
+    color: white;
+    border: none;
+}
+
+.report-done-button:hover {
+    background: #1d4ed8;
+}
+
+
+/* ==========================================
+   12. KEYBOARD ACCESSIBILITY
+========================================== */
+
+.report-modal button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   13. RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 600px) {
+    .report-overlay {
+        padding: 12px;
+    }
+
+    .report-modal {
+        max-height: 92vh;
+        border-radius: 16px;
+    }
+
+    .report-header {
+        padding: 18px;
+        gap: 10px;
+    }
+
+    .report-header-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 22px;
+    }
+
+    .report-heading h3 {
+        font-size: 17px;
+    }
+
+    .report-heading p {
+        font-size: 12px;
+    }
+
+    .report-form {
+        padding: 18px;
+        gap: 18px;
+    }
+
+    .report-actions {
+        gap: 10px;
+    }
+
+    .report-actions button {
+        flex: 1;
+        padding: 12px 10px;
+    }
+
+    .report-success {
+        padding: 30px 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .report-modal {
+        animation: none;
+    }
+
+    .report-modal button,
+    .report-field select,
+    .report-field textarea {
+        transition: none;
+    }
+}

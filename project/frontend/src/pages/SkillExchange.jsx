@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import MessagingModal from "../components/exchange/MessagingModal";
+import ReportModal from "../components/exchange/ReportModal";
 import { proposeSession } from "../services/sessionService";
 
 import {
@@ -130,6 +131,9 @@ function SkillExchange({ token, currentUser }) {
 
     // Post details state.
     const [selectedPost, setSelectedPost] = useState(null);
+
+    // Store the publication or student being reported.
+    const [reportTarget, setReportTarget] = useState(null);
 
     // Delete confirmation states.
     const [postToDelete, setPostToDelete] = useState(null);
@@ -380,6 +384,58 @@ setUnreadCounts(counts);
             post.authorId != null &&
             post.authorId === currentStudent.id
         );
+    }
+
+    // Open the report form for another student's publication.
+    function openPostReport(post) {
+
+        if (
+            !token ||
+            !post ||
+            post.postId == null ||
+            post.authorId == null ||
+            currentStudent.id == null ||
+            String(post.authorId) === String(currentStudent.id)
+        ) {
+            return;
+        }
+
+        setReportTarget({
+            type: "post",
+            targetId: post.postId,
+            targetName: post.title,
+            targetDescription: `Published by ${post.authorName || "Student"}`
+        });
+
+        setSelectedPost(null);
+    }
+
+    // Open the report form for a conversation participant.
+    function openStudentReport(student) {
+
+        if (
+            !token ||
+            !student ||
+            student.id == null ||
+            currentStudent.id == null ||
+            String(student.id) === String(currentStudent.id)
+        ) {
+            return;
+        }
+
+        setReportTarget({
+            type: "student",
+            targetId: student.id,
+            targetName: student.name || "Student",
+            targetDescription: "Student Exchange participant"
+        });
+
+        closeConversation();
+    }
+
+    // Close the reporting interface.
+    function closeReportModal() {
+        setReportTarget(null);
     }
 
     // Filter posts according to their type and search query.
@@ -1749,6 +1805,28 @@ setUnreadCounts((previous) => ({
                                 Find Matches
                             </button>
 
+                            {/* Report another student's publication */}
+                            {selectedPost.authorId != null &&
+                                selectedPost.postId != null &&
+                                String(selectedPost.authorId) !== String(currentStudent.id) && (
+
+                                <button
+                                    type="button"
+                                    className="report-cancel-button"
+                                    style={{
+                                        color: "#b91c1c",
+                                        borderColor: "#fecaca",
+                                        backgroundColor: "#fff7f7",
+                                        width: "100%",
+                                        marginTop: "12px"
+                                    }}
+                                    onClick={() => openPostReport(selectedPost)}
+                                >
+                                    Report Publication
+                                </button>
+
+                            )}
+
                             {/* Post actions */}
                             <div className="exchange-form-actions">
 
@@ -2161,6 +2239,21 @@ setUnreadCounts((previous) => ({
 
             )}
 
+            {/* REPORT MODAL */}
+            {reportTarget && (
+
+                <ReportModal
+                    key={`${reportTarget.type}-${reportTarget.targetId}`}
+                    type={reportTarget.type}
+                    targetId={reportTarget.targetId}
+                    targetName={reportTarget.targetName}
+                    targetDescription={reportTarget.targetDescription}
+                    token={token}
+                    onClose={closeReportModal}
+                />
+
+            )}
+
             {/* REAL MESSAGING MODAL */}
             {/* Render the conversation only when it is active. */}
             {activeConversation && (
@@ -2172,6 +2265,7 @@ setUnreadCounts((previous) => ({
                     messages={activeConversation.messages}
                     onSendMessage={handleSendMessage}
                     onClose={closeConversation}
+                    onReportStudent={openStudentReport}
                     loading={conversationLoading}
                     loadError={conversationError}
                 />

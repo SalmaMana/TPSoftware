@@ -7,6 +7,7 @@ function MessagingModal({
     currentStudent,
     messages = [],
     onSendMessage,
+    onReportStudent,
     onClose,
     loading = false,
     loadError = ""
@@ -130,6 +131,30 @@ function MessagingModal({
 
                         <span>Student Exchange</span>
                     </div>
+
+                    {/* Report inappropriate student behaviour */}
+                    {typeof onReportStudent === "function" &&
+                        student?.id != null &&
+                        currentStudent?.id != null &&
+                        String(student.id) !== String(currentStudent.id) && (
+
+                        <button
+                            type="button"
+                            className="report-cancel-button"
+                            title="Report inappropriate student behaviour"
+                            style={{
+                                color: "#b91c1c",
+                                backgroundColor: "#fff7f7",
+                                borderColor: "#fecaca",
+                                fontSize: "12px",
+                                padding: "8px 12px"
+                            }}
+                            onClick={() => onReportStudent(student)}
+                        >
+                            Report Student
+                        </button>
+
+                    )}
 
                     <button
                         type="button"

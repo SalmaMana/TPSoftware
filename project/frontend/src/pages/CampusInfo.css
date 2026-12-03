@@ -1033,3 +1033,167 @@
         transform: none;
     }
 }
+
+/* ==========================================
+   PREMIUM CAMPUS PHOTOGRAPHY
+========================================== */
+
+.collection-card .collection-photo-visual {
+    position: relative;
+    isolation: isolate;
+
+    height: 260px;
+    min-height: 260px;
+
+    padding: 23px;
+
+    overflow: hidden;
+}
+
+/* Real photographs */
+
+.collection-resource-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    transition: transform 850ms cubic-bezier(
+        0.2, 0.8, 0.2, 1
+    );
+}
+
+/* Elegant overlay for text readability */
+
+.collection-photo-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    background: linear-gradient(
+        180deg,
+        rgba(12, 32, 27, 0.68) 0%,
+        rgba(12, 32, 27, 0.05) 40%,
+        rgba(12, 32, 27, 0.12) 55%,
+        rgba(12, 32, 27, 0.88) 100%
+    );
+
+    pointer-events: none;
+}
+
+/* Subtle photograph zoom */
+
+.collection-card:hover .collection-resource-photo {
+    transform: scale(1.065);
+}
+
+/* Collection label */
+
+.collection-photo-visual .collection-card-top {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+}
+
+.collection-photo-visual .collection-card-edition {
+    color: #f2d8a7;
+
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* Category name over photograph */
+
+.collection-photo-visual .collection-art-label {
+    position: absolute;
+
+    left: 23px;
+    bottom: 39px;
+
+    color: #f6f3eb;
+
+    font-family: var(--cc-font-heading);
+    font-size: 25px;
+    font-weight: 400;
+
+    line-height: 1.2;
+
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.collection-photo-caption {
+    position: absolute;
+
+    left: 23px;
+    bottom: 18px;
+
+    color: #f6f3eb;
+
+    font-size: 9px;
+    letter-spacing: 0.06em;
+}
+
+/* Glass-effect favorite button */
+
+.collection-photo-visual .collection-heart {
+    background: rgba(20, 44, 38, 0.45);
+
+    color: #ffffff;
+
+    border: 1px solid rgba(255, 255, 255, 0.5);
+
+    backdrop-filter: blur(10px);
+}
+
+.collection-photo-visual .collection-heart:hover {
+    background: rgba(20, 44, 38, 0.85);
+    border-color: var(--cc-gold);
+}
+
+.collection-photo-visual .collection-heart-active {
+    background: var(--cc-gold);
+    color: var(--cc-forest);
+
+    border-color: var(--cc-gold);
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+
+    .collection-card .collection-photo-visual {
+        height: 220px;
+        min-height: 220px;
+    }
+
+    .collection-photo-visual .collection-art-label {
+        font-size: 23px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .collection-resource-photo {
+        transition: none;
+    }
+
+    .collection-card:hover .collection-resource-photo {
+        transform: none;
+    }
+}
+

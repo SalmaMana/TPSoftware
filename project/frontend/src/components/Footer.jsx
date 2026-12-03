@@ -92,7 +92,20 @@ function Footer() {
                 </a>
 
             </div>
-
+        <a
+    href={`${import.meta.env.BASE_URL}images/campus/CREDITS.md`}
+    target="_blank"
+    rel="noopener noreferrer"
+    style={{
+        display: "block",
+        textAlign: "center",
+        padding: "12px",
+        color: "#c6a66b",
+        fontSize: "11px"
+    }}
+>
+    Photography credits
+</a>
         </footer>
     );
 }

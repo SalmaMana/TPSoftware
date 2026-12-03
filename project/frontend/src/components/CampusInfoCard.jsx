@@ -1,4 +1,6 @@
 
+import { useState } from "react";
+
 import {
     BookOpen,
     Utensils,
@@ -14,47 +16,55 @@ import {
     ArrowUpRight
 } from "lucide-react";
 
-// Give each category its own visual identity.
+// Category information and associated photographs.
 export const CAMPUS_CATEGORIES = {
     STUDY_SPACES: {
         label: "Study spaces",
         icon: BookOpen,
-        color: "#183b30"
+        color: "#183b30",
+        image: "library.jpg"
     },
     FOOD: {
         label: "Food & dining",
         icon: Utensils,
-        color: "#705640"
+        color: "#705640",
+        image: "cafeteria.jpg"
     },
     TRANSPORT: {
         label: "Transport",
         icon: Bus,
-        color: "#344d55"
+        color: "#344d55",
+        image: "shuttle.jpg"
     },
     ADMINISTRATION: {
         label: "Administration",
         icon: Landmark,
-        color: "#263b35"
+        color: "#263b35",
+        image: "admin.jpg"
     },
     SPORT: {
         label: "Sport & fitness",
         icon: Dumbbell,
-        color: "#405b43"
+        color: "#405b43",
+        image: "sports.jpg"
     },
     HEALTH: {
         label: "Health & wellbeing",
         icon: HeartPulse,
-        color: "#65534c"
+        color: "#65534c",
+        image: "health.jpg"
     },
     EVENTS: {
         label: "Events",
         icon: CalendarDays,
-        color: "#51445e"
+        color: "#51445e",
+        image: "event.jpg"
     },
     OTHER: {
         label: "Other resources",
         icon: Compass,
-        color: "#34483f"
+        color: "#34483f",
+        image: "hero.png"
     }
 };
 
@@ -68,26 +78,84 @@ function CampusInfoCard({
     onToggleFavorite,
     onClick
 }) {
+
     const categoryInfo =
         CAMPUS_CATEGORIES[category] ||
         CAMPUS_CATEGORIES.OTHER;
 
     const Icon = categoryInfo.icon;
 
+    // Build the path to the local photograph.
+    const imagePath =
+        `${import.meta.env.BASE_URL}images/campus/${categoryInfo.image}`;
+
+    // Fall back to the category illustration if an image fails.
+    const [failedImage, setFailedImage] = useState(null);
+
+    const showPhoto = failedImage !== imagePath;
+
     return (
+
         <article className="collection-card">
 
-            {/* Decorative category artwork */}
+            {/* Photographic category header */}
+
             <div
-                className="collection-card-visual"
+                className={`collection-card-visual ${
+                    showPhoto ? "collection-photo-visual" : ""
+                }`}
                 style={{
                     "--category-color": categoryInfo.color
                 }}
             >
-                <div
-                    className="collection-card-orbit"
-                    aria-hidden="true"
-                />
+
+                {showPhoto ? (
+
+                    <>
+
+                        <img
+                            className="collection-resource-photo"
+                            src={imagePath}
+                            alt=""
+                            loading="lazy"
+                            onError={() => setFailedImage(imagePath)}
+                        />
+
+                        <div
+                            className="collection-photo-overlay"
+                            aria-hidden="true"
+                        />
+
+                    </>
+
+                ) : (
+
+                    <>
+
+                        <div
+                            className="collection-card-orbit"
+                            aria-hidden="true"
+                        />
+
+                        <Icon
+                            className="collection-art-icon"
+                            size={76}
+                            strokeWidth={0.8}
+                            aria-hidden="true"
+                        />
+
+                        <span
+                            className="collection-background-letter"
+                            aria-hidden="true"
+                        >
+                            {categoryInfo.label.charAt(0)}
+                        </span>
+
+                    </>
+
+                )}
+
+                {/* Category heading and favorite button */}
 
                 <div className="collection-card-top">
 
@@ -98,7 +166,9 @@ function CampusInfoCard({
                     <button
                         type="button"
                         className={`collection-heart ${
-                            favorite ? "collection-heart-active" : ""
+                            favorite
+                                ? "collection-heart-active"
+                                : ""
                         }`}
                         onClick={onToggleFavorite}
                         aria-label={
@@ -108,36 +178,31 @@ function CampusInfoCard({
                         }
                         aria-pressed={favorite}
                     >
+
                         <Heart
                             size={20}
                             strokeWidth={1.5}
                             fill={favorite ? "currentColor" : "none"}
                         />
+
                     </button>
 
                 </div>
-
-                <Icon
-                    className="collection-art-icon"
-                    size={76}
-                    strokeWidth={0.8}
-                    aria-hidden="true"
-                />
 
                 <span className="collection-art-label">
                     {categoryInfo.label}
                 </span>
 
-                <span
-                    className="collection-background-letter"
-                    aria-hidden="true"
-                >
-                    {categoryInfo.label.charAt(0)}
-                </span>
+                {showPhoto && (
+                    <span className="collection-photo-caption">
+                        Illustrative photograph
+                    </span>
+                )}
 
             </div>
 
             {/* Resource information */}
+
             <div className="collection-card-body">
 
                 <span className="collection-category">
@@ -153,16 +218,30 @@ function CampusInfoCard({
                 <div className="collection-card-details">
 
                     <div>
-                        <MapPin size={16} strokeWidth={1.6} />
+
+                        <MapPin
+                            size={16}
+                            strokeWidth={1.6}
+                        />
+
                         <span>{location}</span>
+
                     </div>
 
                     <div>
-                        <Clock3 size={16} strokeWidth={1.6} />
+
+                        <Clock3
+                            size={16}
+                            strokeWidth={1.6}
+                        />
+
                         <span>{openingHours}</span>
+
                     </div>
 
                 </div>
+
+                {/* Resource details button */}
 
                 <button
                     type="button"
@@ -170,6 +249,7 @@ function CampusInfoCard({
                     onClick={onClick}
                     aria-label={`View details about ${title}`}
                 >
+
                     Discover details
 
                     <span>
@@ -178,11 +258,13 @@ function CampusInfoCard({
                             strokeWidth={1.5}
                         />
                     </span>
+
                 </button>
 
             </div>
 
         </article>
+
     );
 }
 

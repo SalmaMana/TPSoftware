@@ -1,0 +1,1094 @@
+
+/* =====================================================
+   COMPUSCONNECT — ADMIN OVERVIEW
+   ===================================================== */
+
+
+/* =====================================================
+   1. DESIGN SYSTEM
+   ===================================================== */
+
+.aov-page {
+    --aov-primary: #4f46e5;
+    --aov-text: #172033;
+    --aov-muted: #64748b;
+    --aov-border: #e5eaf1;
+    --aov-surface: #ffffff;
+
+    width: 100%;
+    min-width: 0;
+    padding: 8px 0 30px;
+    color: var(--aov-text);
+    font-family: inherit;
+    animation: aov-fade-in 0.35s ease;
+}
+
+.aov-page *,
+.aov-page *::before,
+.aov-page *::after {
+    box-sizing: border-box;
+}
+
+.aov-page button {
+    font-family: inherit;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.aov-page button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.aov-page button:focus-visible {
+    outline: 3px solid rgba(79, 70, 229, 0.3);
+    outline-offset: 3px;
+}
+
+
+/* =====================================================
+   2. PAGE HEADER
+   ===================================================== */
+
+.aov-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.aov-eyebrow {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--aov-primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    line-height: 1.6;
+}
+
+.aov-header h1 {
+    margin: 0 0 10px;
+    color: var(--aov-text);
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 750;
+    letter-spacing: -1.5px;
+    line-height: 1.25;
+}
+
+.aov-header p {
+    margin: 0;
+    color: var(--aov-muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.aov-refresh-area {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+    gap: 9px;
+}
+
+.aov-refresh-button {
+    min-height: 42px;
+    padding: 11px 17px;
+    border: 1px solid #dce3ed;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.aov-refresh-button:hover:not(:disabled) {
+    border-color: #a5b4fc;
+    background: #f8faff;
+    color: var(--aov-primary);
+}
+
+.aov-refresh-area > small {
+    color: var(--aov-muted);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =====================================================
+   3. WELCOME BANNER
+   ===================================================== */
+
+.aov-welcome {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: 245px;
+    margin-bottom: 28px;
+    padding: 36px;
+    overflow: hidden;
+    border: 1px solid #303752;
+    border-radius: 19px;
+    background: linear-gradient(
+        115deg,
+        #151b32 0%,
+        #24274d 60%,
+        #39346c 100%
+    );
+    box-shadow: 0 10px 30px rgba(30, 41, 59, 0.12);
+}
+
+.aov-welcome-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 650px;
+}
+
+.aov-welcome-content > span {
+    display: block;
+    margin-bottom: 16px;
+    color: #a5b4fc;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 2px;
+}
+
+.aov-welcome-content h2 {
+    margin: 0 0 15px;
+    color: #ffffff;
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.3;
+}
+
+.aov-welcome-content p {
+    max-width: 510px;
+    margin: 0 0 23px;
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.aov-welcome-button {
+    padding: 11px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.11);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.aov-welcome-button:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+/* Decorative geometric circles. */
+
+.aov-welcome-decoration {
+    position: absolute;
+    z-index: 1;
+    top: -130px;
+    right: -100px;
+    width: 470px;
+    height: 470px;
+    pointer-events: none;
+}
+
+.aov-welcome-decoration > div {
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(165, 180, 252, 0.17);
+    border-radius: 50%;
+}
+
+.aov-welcome-decoration > div:nth-child(2) {
+    inset: 55px;
+    background: rgba(129, 140, 248, 0.035);
+}
+
+.aov-welcome-decoration > div:nth-child(3) {
+    inset: 110px;
+    background: rgba(129, 140, 248, 0.07);
+}
+
+
+/* =====================================================
+   4. MAIN STATISTICS
+   ===================================================== */
+
+.aov-statistics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.aov-stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    min-height: 190px;
+    padding: 21px;
+    border: 1px solid var(--aov-border);
+    border-radius: 15px;
+    background: #ffffff;
+    color: var(--aov-text);
+    text-align: left;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.035);
+}
+
+.aov-stat-card:hover {
+    transform: translateY(-4px);
+    border-color: #c7d2fe;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+.aov-stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+    margin-bottom: 18px;
+}
+
+.aov-stat-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.aov-arrow {
+    color: #94a3b8;
+    font-size: 19px;
+}
+
+.aov-stat-card:hover .aov-arrow {
+    color: var(--aov-primary);
+}
+
+.aov-stat-label {
+    margin-bottom: 10px;
+    color: var(--aov-muted);
+    font-size: 12px;
+    font-weight: 550;
+}
+
+.aov-stat-card > strong {
+    margin-bottom: 11px;
+    color: var(--aov-text);
+    font-size: 35px;
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -1.4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.aov-stat-card > small {
+    margin-top: auto;
+    color: var(--aov-muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+
+/* =====================================================
+   5. COLOR THEMES
+   ===================================================== */
+
+.aov-purple {
+    background: #eef2ff;
+    color: #4f46e5;
+}
+
+.aov-blue {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.aov-orange {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.aov-green {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+
+/* =====================================================
+   6. ANALYTICS PANELS
+   ===================================================== */
+
+.aov-analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-bottom: 24px;
+}
+
+.aov-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 25px;
+    border: 1px solid var(--aov-border);
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.035);
+}
+
+.aov-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.aov-panel-header h2,
+.aov-section-heading h2 {
+    margin: 0 0 8px;
+    color: var(--aov-text);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.45px;
+}
+
+.aov-panel-header p,
+.aov-section-heading p {
+    margin: 0;
+    color: var(--aov-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.aov-text-button {
+    flex-shrink: 0;
+    padding: 7px 8px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--aov-primary);
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.aov-text-button:hover {
+    background: #eef2ff;
+}
+
+.aov-panel-note {
+    margin-top: auto;
+    padding: 14px;
+    border: 1px solid #edf0f5;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: var(--aov-muted);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+
+/* =====================================================
+   7. STUDENT DOUGHNUT CHART
+   ===================================================== */
+
+.aov-donut-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px 0 25px;
+}
+
+.aov-donut {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 178px;
+    height: 178px;
+    padding: 22px;
+    border-radius: 50%;
+}
+
+.aov-donut-center {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.aov-donut-center > strong {
+    color: var(--aov-text);
+    font-size: 36px;
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -1.3px;
+}
+
+.aov-donut-center > span {
+    color: var(--aov-muted);
+    font-size: 11px;
+}
+
+.aov-chart-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    margin-bottom: 24px;
+}
+
+.aov-chart-legend > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #475569;
+    font-size: 12px;
+}
+
+.aov-chart-legend strong {
+    margin-left: auto;
+    color: var(--aov-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.aov-dot {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.aov-dot-purple {
+    background: #6366f1;
+}
+
+.aov-dot-orange {
+    background: #f59e0b;
+}
+
+
+/* =====================================================
+   8. LARGE METRICS
+   ===================================================== */
+
+.aov-large-metric {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 27px;
+}
+
+.aov-large-metric > strong {
+    color: var(--aov-text);
+    font-size: 45px;
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -1.8px;
+    font-variant-numeric: tabular-nums;
+}
+
+.aov-large-metric > span {
+    color: var(--aov-muted);
+    font-size: 12px;
+}
+
+.aov-resolution > strong {
+    color: #059669;
+}
+
+
+/* =====================================================
+   9. PROGRESS BARS
+   ===================================================== */
+
+.aov-progress-list {
+    display: flex;
+    flex-direction: column;
+    gap: 23px;
+    margin-bottom: 25px;
+}
+
+.aov-progress-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.aov-progress-list .aov-progress-item {
+    margin-bottom: 0;
+}
+
+.aov-progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.aov-progress-label > span {
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.aov-progress-label > strong {
+    color: var(--aov-text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.aov-progress-track {
+    height: 9px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #edf1f6;
+}
+
+.aov-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    transition: width 0.6s ease;
+}
+
+.aov-fill-purple {
+    background: #6366f1;
+}
+
+.aov-fill-blue {
+    background: #3b82f6;
+}
+
+.aov-fill-green {
+    background: #059669;
+}
+
+.aov-fill-orange {
+    background: #f59e0b;
+}
+
+
+/* =====================================================
+   10. SECONDARY STATISTICS
+   ===================================================== */
+
+.aov-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: auto;
+    margin-bottom: 18px;
+}
+
+.aov-mini-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.aov-mini-grid small {
+    color: var(--aov-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.aov-mini-grid strong {
+    color: var(--aov-text);
+    font-size: 23px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =====================================================
+   11. CAMPUS CATEGORY DISTRIBUTION
+   ===================================================== */
+
+.aov-category-distribution {
+    display: flex;
+    flex-direction: column;
+    gap: 21px;
+    margin-bottom: 27px;
+}
+
+.aov-category-row {
+    display: grid;
+    grid-template-columns: 105px minmax(0, 1fr) 24px;
+    align-items: center;
+    gap: 13px;
+}
+
+.aov-category-row > span {
+    color: #475569;
+    font-size: 11px;
+    font-weight: 550;
+}
+
+.aov-category-row > strong {
+    color: var(--aov-text);
+    font-size: 12px;
+    text-align: right;
+}
+
+.aov-category-track {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #edf1f6;
+}
+
+.aov-category-track > div {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(
+        90deg,
+        #6366f1,
+        #a5b4fc
+    );
+    transition: width 0.6s ease;
+}
+
+
+/* =====================================================
+   12. RECENT REPORTS
+   ===================================================== */
+
+.aov-recent-panel {
+    margin-bottom: 30px;
+}
+
+.aov-reports-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.aov-report-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    padding: 17px 0;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.aov-report-row:first-child {
+    padding-top: 0;
+}
+
+.aov-report-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.aov-report-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    border-radius: 11px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 20px;
+}
+
+.aov-report-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 7px;
+}
+
+.aov-report-content > strong {
+    color: var(--aov-text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.aov-report-content > small {
+    color: var(--aov-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.aov-report-status {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.aov-status-resolved {
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.aov-status-pending {
+    border: 1px solid #fde68a;
+    background: #fffbeb;
+    color: #b45309;
+}
+
+
+/* =====================================================
+   13. QUICK ACTIONS
+   ===================================================== */
+
+.aov-quick-section {
+    margin-bottom: 30px;
+}
+
+.aov-section-heading {
+    margin-bottom: 20px;
+}
+
+.aov-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.aov-quick-action {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 19px;
+    border: 1px solid var(--aov-border);
+    border-radius: 12px;
+    background: #ffffff;
+    text-align: left;
+}
+
+.aov-quick-action:hover {
+    transform: translateY(-2px);
+    border-color: #a5b4fc;
+    background: #fcfcff;
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.06);
+}
+
+.aov-action-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    border-radius: 11px;
+    background: #eef2ff;
+    color: var(--aov-primary);
+    font-size: 21px;
+}
+
+.aov-quick-action > div {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 7px;
+}
+
+.aov-quick-action strong {
+    color: var(--aov-text);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.aov-quick-action small {
+    color: var(--aov-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.aov-action-arrow {
+    flex-shrink: 0;
+    color: #94a3b8;
+    font-size: 19px;
+}
+
+.aov-quick-action:hover .aov-action-arrow {
+    color: var(--aov-primary);
+}
+
+
+/* =====================================================
+   14. ERROR AND EMPTY STATES
+   ===================================================== */
+
+.aov-error {
+    margin-bottom: 24px;
+    padding: 17px 20px;
+    border: 1px solid #fecaca;
+    border-radius: 11px;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.aov-error > strong {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+}
+
+.aov-error > p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.aov-empty {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    min-height: 170px;
+    margin: 0;
+    padding: 25px;
+    border: 1px dashed #dce3ed;
+    border-radius: 11px;
+    background: #f8fafc;
+    color: var(--aov-muted);
+    font-size: 13px;
+    line-height: 1.8;
+    text-align: center;
+}
+
+
+/* =====================================================
+   15. DASHBOARD FOOTER
+   ===================================================== */
+
+.aov-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--aov-border);
+    color: var(--aov-muted);
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+
+/* =====================================================
+   16. ANIMATIONS
+   ===================================================== */
+
+@keyframes aov-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =====================================================
+   17. RESPONSIVE DESIGN
+   ===================================================== */
+
+@media (max-width: 1200px) {
+
+    .aov-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .aov-panel {
+        padding: 21px;
+    }
+
+    .aov-stat-card {
+        min-height: 175px;
+    }
+
+}
+
+@media (max-width: 1000px) {
+
+    .aov-analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .aov-header {
+        flex-wrap: wrap;
+    }
+
+    .aov-welcome {
+        min-height: 230px;
+        padding: 30px;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .aov-header {
+        flex-direction: column;
+        gap: 17px;
+    }
+
+    .aov-refresh-area {
+        align-items: flex-start;
+    }
+
+    .aov-statistics {
+        gap: 12px;
+    }
+
+    .aov-stat-card {
+        min-height: 160px;
+        padding: 17px;
+    }
+
+    .aov-stat-card > strong {
+        font-size: 29px;
+    }
+
+    .aov-welcome {
+        padding: 25px;
+    }
+
+    .aov-welcome-decoration {
+        opacity: 0.65;
+    }
+
+    .aov-quick-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .aov-header h1 {
+        font-size: 27px;
+    }
+
+    .aov-refresh-area {
+        width: 100%;
+    }
+
+    .aov-refresh-button {
+        width: 100%;
+    }
+
+    .aov-welcome {
+        padding: 23px;
+        border-radius: 14px;
+    }
+
+    .aov-welcome-content h2 {
+        font-size: 24px;
+    }
+
+    .aov-statistics {
+        grid-template-columns: 1fr;
+    }
+
+    .aov-stat-card {
+        min-height: 150px;
+    }
+
+    .aov-panel {
+        padding: 18px;
+    }
+
+    .aov-panel-header {
+        flex-direction: column;
+    }
+
+    .aov-panel-header h2 {
+        font-size: 17px;
+    }
+
+    .aov-category-row {
+        grid-template-columns: 90px minmax(0, 1fr) 20px;
+        gap: 8px;
+    }
+
+    .aov-category-row > span {
+        font-size: 10px;
+    }
+
+    .aov-report-row {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .aov-report-status {
+        margin-left: 53px;
+    }
+
+    .aov-mini-grid > div {
+        padding: 13px;
+    }
+
+    .aov-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+}
+
+
+/* =====================================================
+   18. ACCESSIBILITY
+   ===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .aov-page,
+    .aov-page *,
+    .aov-page *::before,
+    .aov-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}

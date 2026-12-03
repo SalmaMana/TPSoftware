@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import "./AdminDashboard.css";
 
 // Administration components.
+import AdminOverview from "./components/admin/AdminOverview";
 import AdminSkillPosts from "./components/admin/AdminSkillPosts";
 import AdminReports from "./components/admin/AdminReports";
 import AdminCampusInfo from "./components/admin/AdminCampusInfo";
@@ -13,6 +14,7 @@ import {
     suspendStudent,
     activateStudent
 } from "./services/adminService";
+
 
 function AdminDashboard({ token, onLogout }) {
 
@@ -27,7 +29,7 @@ function AdminDashboard({ token, onLogout }) {
     const [studentError, setStudentError] = useState("");
     const [actionError, setActionError] = useState("");
 
-    // Sidebar navigation items.
+    // Sidebar navigation.
     const menuItems = [
         { id: "overview", label: "Overview" },
         { id: "students", label: "Students" },
@@ -38,10 +40,30 @@ function AdminDashboard({ token, onLogout }) {
 
 
     // =================================================
-    // 2. STUDENT MANAGEMENT
+    // 2. NAVIGATION
     // =================================================
 
-    // Retrieve all registered students.
+    // This function is shared by the sidebar and
+    // the quick navigation buttons in AdminOverview.
+
+    function navigateToSection(section) {
+
+        setActiveSection(section);
+
+        // Return to the top when switching sections.
+        window.scrollTo({
+            top: 0,
+            behavior: "instant"
+        });
+
+    }
+
+
+    // =================================================
+    // 3. STUDENT MANAGEMENT
+    // =================================================
+
+    // Retrieve registered student accounts.
     async function loadStudents() {
 
         setIsLoadingStudents(true);
@@ -64,11 +86,11 @@ function AdminDashboard({ token, onLogout }) {
             setIsLoadingStudents(false);
 
         }
+
     }
 
 
-    // Load students when the Students section is opened
-    // or when the authentication token changes.
+    // Load students when the Students section opens.
     useEffect(() => {
 
         if (activeSection === "students") {
@@ -101,8 +123,7 @@ function AdminDashboard({ token, onLogout }) {
 
             }
 
-            // Reload students from the database
-            // after a successful operation.
+            // Retrieve the updated student accounts.
             await loadStudents();
 
         } catch (error) {
@@ -113,11 +134,12 @@ function AdminDashboard({ token, onLogout }) {
             );
 
         }
+
     }
 
 
     // =================================================
-    // 3. DASHBOARD USER INTERFACE
+    // 4. DASHBOARD INTERFACE
     // =================================================
 
     return (
@@ -148,7 +170,7 @@ function AdminDashboard({ token, onLogout }) {
                                 : ""
                         }`}
                         onClick={() =>
-                            setActiveSection(item.id)
+                            navigateToSection(item.id)
                         }
                     >
 
@@ -186,66 +208,28 @@ function AdminDashboard({ token, onLogout }) {
 
 
                 {/* =================================
-                    4. OVERVIEW SECTION
+                    5. OVERVIEW DASHBOARD
                 ================================= */}
+
+                {/* The Overview retrieves real statistics
+                    from the existing backend services.
+
+                    The onNavigate callback allows the
+                    Overview cards and quick actions to
+                    open other administration sections. */}
 
                 {activeSection === "overview" && (
 
-                    <section>
-
-                        <h2>Overview</h2>
-
-                        <div className="admin-cards">
-
-                            <div className="admin-card">
-
-                                <h3>Students</h3>
-
-                                <p>
-                                    Manage student accounts.
-                                </p>
-
-                            </div>
-
-                            <div className="admin-card">
-
-                                <h3>Skill Posts</h3>
-
-                                <p>
-                                    Review student skill posts.
-                                </p>
-
-                            </div>
-
-                            <div className="admin-card">
-
-                                <h3>Reports</h3>
-
-                                <p>
-                                    Handle reported content.
-                                </p>
-
-                            </div>
-
-                            <div className="admin-card">
-
-                                <h3>Campus Information</h3>
-
-                                <p>
-                                    Manage campus resources.
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                    </section>
+                    <AdminOverview
+                        token={token}
+                        onNavigate={navigateToSection}
+                    />
 
                 )}
 
 
                 {/* =================================
-                    5. STUDENTS MANAGEMENT
+                    6. STUDENTS MANAGEMENT
                 ================================= */}
 
                 {activeSection === "students" && (
@@ -364,9 +348,8 @@ function AdminDashboard({ token, onLogout }) {
 
                                                 <td>
 
-                                                    {/* Administrator
-                                                        accounts cannot
-                                                        be suspended. */}
+                                                    {/* Administrator accounts
+                                                        are protected. */}
 
                                                     {student.administrator ? (
 
@@ -428,19 +411,8 @@ function AdminDashboard({ token, onLogout }) {
 
 
                 {/* =================================
-                    6. SKILL POSTS MANAGEMENT
+                    7. SKILL POSTS MANAGEMENT
                 ================================= */}
-
-                {/* This component manages all student
-                    skill publications, including:
-
-                    - Publication retrieval
-                    - Dynamic statistics
-                    - Search and filtering
-                    - Publication details
-                    - Deletion confirmation
-                    - Publication removal
-                */}
 
                 {activeSection === "posts" && (
 
@@ -450,20 +422,8 @@ function AdminDashboard({ token, onLogout }) {
 
 
                 {/* =================================
-                    7. REPORTS MANAGEMENT
+                    8. REPORTS MANAGEMENT
                 ================================= */}
-
-                {/* This component manages community
-                    reports, including:
-
-                    - Report retrieval
-                    - Pending and resolved statistics
-                    - Search and filtering
-                    - Student name retrieval
-                    - Original publication snapshots
-                    - Report investigation
-                    - Report resolution
-                */}
 
                 {activeSection === "reports" && (
 
@@ -473,31 +433,8 @@ function AdminDashboard({ token, onLogout }) {
 
 
                 {/* =================================
-                    8. CAMPUS INFORMATION MANAGEMENT
+                    9. CAMPUS INFORMATION MANAGEMENT
                 ================================= */}
-
-                {/* This component manages all campus
-                    facilities, services and resources.
-
-                    Its responsibilities include:
-
-                    - Retrieving campus resources
-                    - Dynamic resource statistics
-                    - Category overview
-                    - Search and category filtering
-                    - Resource details
-                    - Creating new resources
-                    - Editing existing resources
-                    - Validating form information
-                    - Deletion confirmation
-                    - Permanently deleting resources
-
-                    The administrator's JWT token is
-                    passed to authenticate API requests.
-
-                    Both students and administrators
-                    access the same campus database.
-                */}
 
                 {activeSection === "campus" && (
 

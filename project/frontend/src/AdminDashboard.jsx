@@ -2,13 +2,12 @@
 import { useState, useEffect } from "react";
 import "./AdminDashboard.css";
 
-// Skill Posts management component.
+// Administration components.
 import AdminSkillPosts from "./components/admin/AdminSkillPosts";
-
-// Reports management component.
 import AdminReports from "./components/admin/AdminReports";
+import AdminCampusInfo from "./components/admin/AdminCampusInfo";
 
-// Existing student management services.
+// Student management services.
 import {
     getAdminStudents,
     suspendStudent,
@@ -17,9 +16,9 @@ import {
 
 function AdminDashboard({ token, onLogout }) {
 
-    // ==============================
-    // DASHBOARD STATE
-    // ==============================
+    // =================================================
+    // 1. DASHBOARD STATE
+    // =================================================
 
     const [activeSection, setActiveSection] = useState("overview");
 
@@ -28,7 +27,7 @@ function AdminDashboard({ token, onLogout }) {
     const [studentError, setStudentError] = useState("");
     const [actionError, setActionError] = useState("");
 
-    // Sidebar navigation.
+    // Sidebar navigation items.
     const menuItems = [
         { id: "overview", label: "Overview" },
         { id: "students", label: "Students" },
@@ -37,66 +36,97 @@ function AdminDashboard({ token, onLogout }) {
         { id: "campus", label: "Campus Info" }
     ];
 
-    // ==============================
-    // STUDENT MANAGEMENT
-    // ==============================
 
-    // Retrieve students from the backend.
+    // =================================================
+    // 2. STUDENT MANAGEMENT
+    // =================================================
+
+    // Retrieve all registered students.
     async function loadStudents() {
+
         setIsLoadingStudents(true);
         setStudentError("");
 
         try {
+
             const data = await getAdminStudents(token);
+
             setStudents(data || []);
 
         } catch (error) {
+
             setStudentError(
                 error.message || "Unable to load students."
             );
 
         } finally {
+
             setIsLoadingStudents(false);
+
         }
     }
 
-    // Load students when the Students section opens.
+
+    // Load students when the Students section is opened
+    // or when the authentication token changes.
     useEffect(() => {
+
         if (activeSection === "students") {
             loadStudents();
         }
+
     }, [activeSection, token]);
 
-    // Suspend or reactivate a student.
+
+    // Suspend or reactivate a student account.
     async function handleStudentStatus(student) {
+
         setActionError("");
 
         try {
 
             if (student.suspended) {
-                await activateStudent(token, student.userId);
+
+                await activateStudent(
+                    token,
+                    student.userId
+                );
+
             } else {
-                await suspendStudent(token, student.userId);
+
+                await suspendStudent(
+                    token,
+                    student.userId
+                );
+
             }
 
-            // Refresh the list after the operation.
+            // Reload students from the database
+            // after a successful operation.
             await loadStudents();
 
         } catch (error) {
+
             setActionError(
-                error.message || "Unable to update student status."
+                error.message ||
+                "Unable to update student status."
             );
+
         }
     }
 
-    // ==============================
-    // DASHBOARD USER INTERFACE
-    // ==============================
+
+    // =================================================
+    // 3. DASHBOARD USER INTERFACE
+    // =================================================
 
     return (
+
         <div className="admin-container">
 
-            {/* ================= SIDEBAR ================= */}
+            {/* =====================================
+                SIDEBAR NAVIGATION
+            ===================================== */}
 
             <aside className="admin-sidebar">
 
@@ -109,6 +139,7 @@ function AdminDashboard({ token, onLogout }) {
                 </p>
 
                 {menuItems.map((item) => (
+
                     <button
                         key={item.id}
                         className={`admin-nav-button ${
@@ -116,10 +147,15 @@ function AdminDashboard({ token, onLogout }) {
                                 ? "active"
                                 : ""
                         }`}
-                        onClick={() => setActiveSection(item.id)}
+                        onClick={() =>
+                            setActiveSection(item.id)
+                        }
                     >
+
                         {item.label}
+
                     </button>
+
                 ))}
 
                 <button
@@ -131,18 +167,30 @@ function AdminDashboard({ token, onLogout }) {
 
             </aside>
 
-            {/* ================= MAIN CONTENT ================= */}
+
+            {/* =====================================
+                MAIN CONTENT
+            ===================================== */}
 
             <main className="admin-main">
 
                 <header className="admin-header">
+
                     <h1>Admin Dashboard</h1>
-                    <p>Manage and monitor CompusConnect.</p>
+
+                    <p>
+                        Manage and monitor CompusConnect.
+                    </p>
+
                 </header>
 
-                {/* ================= OVERVIEW ================= */}
+
+                {/* =================================
+                    4. OVERVIEW SECTION
+                ================================= */}
 
                 {activeSection === "overview" && (
+
                     <section>
 
                         <h2>Overview</h2>
@@ -150,75 +198,116 @@ function AdminDashboard({ token, onLogout }) {
                         <div className="admin-cards">
 
                             <div className="admin-card">
+
                                 <h3>Students</h3>
-                                <p>Manage student accounts.</p>
+
+                                <p>
+                                    Manage student accounts.
+                                </p>
+
                             </div>
 
                             <div className="admin-card">
+
                                 <h3>Skill Posts</h3>
-                                <p>Review student skill posts.</p>
+
+                                <p>
+                                    Review student skill posts.
+                                </p>
+
                             </div>
 
                             <div className="admin-card">
+
                                 <h3>Reports</h3>
-                                <p>Handle reported content.</p>
+
+                                <p>
+                                    Handle reported content.
+                                </p>
+
                             </div>
 
                             <div className="admin-card">
+
                                 <h3>Campus Information</h3>
-                                <p>Manage campus resources.</p>
+
+                                <p>
+                                    Manage campus resources.
+                                </p>
+
                             </div>
 
                         </div>
 
                     </section>
+
                 )}
 
-                {/* ================= STUDENTS ================= */}
+
+                {/* =================================
+                    5. STUDENTS MANAGEMENT
+                ================================= */}
 
                 {activeSection === "students" && (
+
                     <section className="admin-section">
 
                         <h2>Students Management</h2>
 
                         <p>
-                            View student accounts and manage their status.
+                            View student accounts and
+                            manage their status.
                         </p>
 
                         <button
                             onClick={loadStudents}
                             disabled={isLoadingStudents}
                         >
+
                             {isLoadingStudents
                                 ? "Loading..."
                                 : "Refresh Students"}
+
                         </button>
+
 
                         {/* Loading errors */}
 
                         {studentError && (
+
                             <p
                                 role="alert"
                                 className="admin-error"
                             >
+
                                 {studentError}
+
                             </p>
+
                         )}
+
 
                         {/* Action errors */}
 
                         {actionError && (
+
                             <p
                                 role="alert"
                                 className="admin-error"
                             >
+
                                 {actionError}
+
                             </p>
+
                         )}
+
 
                         {isLoadingStudents ? (
 
-                            <p>Loading student accounts...</p>
+                            <p>
+                                Loading student accounts...
+                            </p>
 
                         ) : (
 
@@ -227,6 +316,7 @@ function AdminDashboard({ token, onLogout }) {
                                 <table className="admin-table">
 
                                     <thead>
+
                                         <tr>
                                             <th>ID</th>
                                             <th>Full Name</th>
@@ -235,6 +325,7 @@ function AdminDashboard({ token, onLogout }) {
                                             <th>Status</th>
                                             <th>Action</th>
                                         </tr>
+
                                     </thead>
 
                                     <tbody>
@@ -256,18 +347,26 @@ function AdminDashboard({ token, onLogout }) {
                                                 </td>
 
                                                 <td>
+
                                                     {student.administrator
                                                         ? "Administrator"
                                                         : "Student"}
+
                                                 </td>
 
                                                 <td>
+
                                                     {student.suspended
                                                         ? "Suspended"
                                                         : "Active"}
+
                                                 </td>
 
                                                 <td>
+
+                                                    {/* Administrator
+                                                        accounts cannot
+                                                        be suspended. */}
 
                                                     {student.administrator ? (
 
@@ -279,12 +378,16 @@ function AdminDashboard({ token, onLogout }) {
 
                                                         <button
                                                             onClick={() =>
-                                                                handleStudentStatus(student)
+                                                                handleStudentStatus(
+                                                                    student
+                                                                )
                                                             }
                                                         >
+
                                                             {student.suspended
                                                                 ? "Reactivate"
                                                                 : "Suspend"}
+
                                                         </button>
 
                                                     )}
@@ -295,13 +398,18 @@ function AdminDashboard({ token, onLogout }) {
 
                                         ))}
 
+
+                                        {/* Empty state */}
+
                                         {students.length === 0 &&
                                             !studentError && (
 
                                                 <tr>
+
                                                     <td colSpan="6">
                                                         No students found.
                                                     </td>
+
                                                 </tr>
 
                                             )}
@@ -315,57 +423,94 @@ function AdminDashboard({ token, onLogout }) {
                         )}
 
                     </section>
+
                 )}
 
-                {/* ================= SKILL POSTS ================= */}
 
-                {/* Display the Skill Posts management component.
-                    Pass the administrator's JWT token so
-                    authenticated API requests can be made. */}
+                {/* =================================
+                    6. SKILL POSTS MANAGEMENT
+                ================================= */}
+
+                {/* This component manages all student
+                    skill publications, including:
+
+                    - Publication retrieval
+                    - Dynamic statistics
+                    - Search and filtering
+                    - Publication details
+                    - Deletion confirmation
+                    - Publication removal
+                */}
 
                 {activeSection === "posts" && (
+
                     <AdminSkillPosts token={token} />
+
                 )}
 
-                {/* ================= REPORTS ================= */}
 
-                {/* Display the Reports management component.
+                {/* =================================
+                    7. REPORTS MANAGEMENT
+                ================================= */}
 
-                    The component handles:
-                    - Retrieving community reports
-                    - Dynamic report statistics
+                {/* This component manages community
+                    reports, including:
+
+                    - Report retrieval
+                    - Pending and resolved statistics
                     - Search and filtering
-                    - Report details
+                    - Student name retrieval
                     - Original publication snapshots
+                    - Report investigation
                     - Report resolution
-                    - Loading, error and empty states
-
-                    The JWT token is passed to authenticate
-                    administrator requests to the backend.
                 */}
 
                 {activeSection === "reports" && (
+
                     <AdminReports token={token} />
+
                 )}
 
-                {/* ================= CAMPUS INFORMATION ================= */}
+
+                {/* =================================
+                    8. CAMPUS INFORMATION MANAGEMENT
+                ================================= */}
+
+                {/* This component manages all campus
+                    facilities, services and resources.
+
+                    Its responsibilities include:
+
+                    - Retrieving campus resources
+                    - Dynamic resource statistics
+                    - Category overview
+                    - Search and category filtering
+                    - Resource details
+                    - Creating new resources
+                    - Editing existing resources
+                    - Validating form information
+                    - Deletion confirmation
+                    - Permanently deleting resources
+
+                    The administrator's JWT token is
+                    passed to authenticate API requests.
+
+                    Both students and administrators
+                    access the same campus database.
+                */}
 
                 {activeSection === "campus" && (
-                    <section className="admin-section">
 
-                        <h2>Campus Information</h2>
+                    <AdminCampusInfo token={token} />
 
-                        <p>
-                            Campus resource management will appear here.
-                        </p>
-
-                    </section>
                 )}
 
             </main>
 
         </div>
+
     );
+
 }
 
 export default AdminDashboard;

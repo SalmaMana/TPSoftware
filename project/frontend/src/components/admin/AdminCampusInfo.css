@@ -1,0 +1,1559 @@
+
+/* =====================================================
+   CAMPUS INFORMATION MANAGEMENT
+   CompusConnect Administration
+   ===================================================== */
+
+
+/* =====================================================
+   1. DESIGN SYSTEM
+   ===================================================== */
+
+.aci-page {
+    --aci-primary: #4f46e5;
+    --aci-primary-dark: #4338ca;
+    --aci-text: #172033;
+    --aci-muted: #64748b;
+    --aci-border: #e5eaf1;
+    --aci-surface: #ffffff;
+    --aci-background: #f8fafc;
+    --aci-danger: #dc2626;
+
+    width: 100%;
+    min-width: 0;
+    padding: 8px 0 40px;
+    color: var(--aci-text);
+    font-family: inherit;
+    animation: aci-fade-in 0.35s ease;
+}
+
+.aci-page *,
+.aci-page *::before,
+.aci-page *::after {
+    box-sizing: border-box;
+}
+
+.aci-page button,
+.aci-page input,
+.aci-page select,
+.aci-page textarea {
+    font-family: inherit;
+}
+
+.aci-page button {
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.aci-page button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.aci-page button:focus-visible,
+.aci-page input:focus-visible,
+.aci-page select:focus-visible,
+.aci-page textarea:focus-visible,
+.aci-page a:focus-visible {
+    outline: 3px solid rgba(79, 70, 229, 0.25);
+    outline-offset: 3px;
+}
+
+
+/* =====================================================
+   2. PAGE HEADER
+   ===================================================== */
+
+.aci-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.aci-eyebrow {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--aci-primary);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    line-height: 1.6;
+}
+
+.aci-header h1 {
+    margin: 0 0 12px;
+    color: var(--aci-text);
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 750;
+    letter-spacing: -1.5px;
+    line-height: 1.2;
+}
+
+.aci-header p {
+    max-width: 620px;
+    margin: 0;
+    color: var(--aci-muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.aci-header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    gap: 10px;
+}
+
+
+/* =====================================================
+   3. SHARED BUTTONS
+   ===================================================== */
+
+.aci-primary-button,
+.aci-secondary-button,
+.aci-danger-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 11px 18px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.aci-primary-button {
+    border: 1px solid var(--aci-primary);
+    background: var(--aci-primary);
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(79, 70, 229, 0.15);
+}
+
+.aci-primary-button:hover:not(:disabled) {
+    border-color: var(--aci-primary-dark);
+    background: var(--aci-primary-dark);
+    box-shadow: 0 5px 12px rgba(79, 70, 229, 0.24);
+    transform: translateY(-1px);
+}
+
+.aci-secondary-button {
+    border: 1px solid #dce3ed;
+    background: #ffffff;
+    color: #475569;
+}
+
+.aci-secondary-button:hover:not(:disabled) {
+    border-color: #a5b4fc;
+    background: #f8faff;
+    color: var(--aci-primary);
+}
+
+.aci-danger-button {
+    border: 1px solid #dc2626;
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.aci-danger-button:hover:not(:disabled) {
+    border-color: #b91c1c;
+    background: #b91c1c;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.18);
+}
+
+
+/* =====================================================
+   4. STATISTICS CARDS
+   ===================================================== */
+
+.aci-statistics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.aci-stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    min-height: 188px;
+    padding: 22px;
+    border: 1px solid var(--aci-border);
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.035);
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.aci-stat-card:hover {
+    transform: translateY(-3px);
+    border-color: #d5d9f9;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.07);
+}
+
+.aci-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.aci-stat-card > span {
+    margin-bottom: 9px;
+    color: var(--aci-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.aci-stat-card > strong {
+    margin-bottom: 10px;
+    color: var(--aci-text);
+    font-size: 34px;
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -1.3px;
+    font-variant-numeric: tabular-nums;
+}
+
+.aci-stat-card > small {
+    margin-top: auto;
+    color: var(--aci-muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+
+/* =====================================================
+   5. CATEGORY COLOR THEMES
+   ===================================================== */
+
+.aci-purple {
+    background: #eef2ff;
+    color: #4f46e5;
+}
+
+.aci-blue {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.aci-orange {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.aci-green {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.aci-red {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.aci-pink {
+    background: #fdf2f8;
+    color: #be185d;
+}
+
+.aci-slate {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+
+/* =====================================================
+   6. CATEGORY OVERVIEW
+   ===================================================== */
+
+.aci-category-panel {
+    margin-bottom: 28px;
+    padding: 24px;
+    border: 1px solid var(--aci-border);
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, 0.025);
+}
+
+.aci-category-heading {
+    margin-bottom: 22px;
+}
+
+.aci-category-heading h2 {
+    margin: 0 0 7px;
+    color: var(--aci-text);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+.aci-category-heading p {
+    margin: 0;
+    color: var(--aci-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.aci-category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.aci-category-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 68px;
+    padding: 12px;
+    border: 1px solid var(--aci-border);
+    border-radius: 11px;
+    background: #ffffff;
+    color: var(--aci-text);
+    text-align: left;
+}
+
+.aci-category-card:hover {
+    transform: translateY(-2px);
+    border-color: #a5b4fc;
+    background: #fafaff;
+}
+
+.aci-category-card.aci-category-active {
+    border-color: #818cf8;
+    background: #f5f5ff;
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.08);
+}
+
+.aci-category-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 35px;
+    height: 35px;
+    border-radius: 9px;
+    font-size: 17px;
+}
+
+.aci-category-name {
+    flex: 1;
+    min-width: 0;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.aci-category-card > strong {
+    flex-shrink: 0;
+    color: var(--aci-text);
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.aci-category-active .aci-category-name,
+.aci-category-active > strong {
+    color: var(--aci-primary);
+}
+
+
+/* =====================================================
+   7. MAIN RESOURCES PANEL
+   ===================================================== */
+
+.aci-panel {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--aci-border);
+    border-radius: 17px;
+    background: #ffffff;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.035);
+}
+
+.aci-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 26px 26px 20px;
+}
+
+.aci-panel-header h2 {
+    margin: 0 0 7px;
+    color: var(--aci-text);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.aci-panel-header p {
+    margin: 0;
+    color: var(--aci-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.aci-result-count {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    border-radius: 7px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+/* =====================================================
+   8. SEARCH AND FILTERING
+   ===================================================== */
+
+.aci-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0 26px 24px;
+    border-bottom: 1px solid var(--aci-border);
+}
+
+.aci-search {
+    display: flex;
+    align-items: center;
+    flex: 1 1 270px;
+    gap: 10px;
+    min-width: 0;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid #dfe5ee;
+    border-radius: 9px;
+    background: #ffffff;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.aci-search:focus-within {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.08);
+}
+
+.aci-search > span {
+    flex-shrink: 0;
+    color: #64748b;
+    font-size: 23px;
+    line-height: 1;
+}
+
+.aci-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--aci-text);
+    font-size: 12px;
+}
+
+.aci-search input:focus-visible {
+    outline: none;
+}
+
+.aci-search input::placeholder {
+    color: #94a3b8;
+}
+
+.aci-toolbar select {
+    min-width: 175px;
+    height: 44px;
+    padding: 0 30px 0 13px;
+    border: 1px solid #dfe5ee;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.aci-toolbar select:hover {
+    border-color: #a5b4fc;
+}
+
+.aci-clear-button {
+    padding: 11px 8px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--aci-primary);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.aci-clear-button:hover {
+    background: #eef2ff;
+}
+
+
+/* =====================================================
+   9. RESOURCE CARD GRID
+   ===================================================== */
+
+.aci-resource-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    padding: 24px 26px;
+    background: #fafbfc;
+}
+
+.aci-resource-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    padding: 22px 22px 0;
+    border: 1px solid var(--aci-border);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.025);
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.aci-resource-card:hover {
+    transform: translateY(-3px);
+    border-color: #cdd3ef;
+    box-shadow: 0 9px 22px rgba(15, 23, 42, 0.07);
+}
+
+.aci-resource-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 21px;
+}
+
+.aci-resource-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    font-size: 25px;
+}
+
+.aci-category-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 65%;
+    padding: 7px 11px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.aci-resource-id {
+    display: block;
+    margin-bottom: 9px;
+    color: #64748b;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.aci-resource-card h3 {
+    margin: 0 0 12px;
+    color: var(--aci-text);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.5px;
+    overflow-wrap: anywhere;
+}
+
+.aci-resource-description {
+    display: -webkit-box;
+    min-height: 64px;
+    margin: 0 0 22px;
+    overflow: hidden;
+    color: var(--aci-muted);
+    font-size: 13px;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+
+/* =====================================================
+   10. RESOURCE METADATA
+   ===================================================== */
+
+.aci-resource-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: auto;
+    margin-bottom: 24px;
+    padding: 17px;
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.aci-resource-meta > div {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.aci-meta-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    width: 29px;
+    height: 29px;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #64748b;
+    font-size: 17px;
+}
+
+.aci-resource-meta > div > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.aci-resource-meta small {
+    color: #64748b;
+    font-size: 10px;
+}
+
+.aci-resource-meta strong {
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+
+/* =====================================================
+   11. RESOURCE ACTIONS
+   ===================================================== */
+
+.aci-resource-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 -22px;
+    padding: 16px 22px;
+    border-top: 1px solid #edf0f5;
+    background: #fcfcfe;
+}
+
+.aci-resource-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.aci-details-button,
+.aci-edit-button,
+.aci-delete-button {
+    min-height: 35px;
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.aci-details-button {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--aci-primary);
+}
+
+.aci-details-button:hover {
+    background: #eef2ff;
+}
+
+.aci-edit-button {
+    border: 1px solid #dce3ed;
+    background: #ffffff;
+    color: #475569;
+}
+
+.aci-edit-button:hover {
+    border-color: #a5b4fc;
+    background: #eef2ff;
+    color: var(--aci-primary);
+}
+
+.aci-delete-button {
+    border: 1px solid #fecaca;
+    background: #fff7f7;
+    color: #b91c1c;
+}
+
+.aci-delete-button:hover {
+    border-color: #fca5a5;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+
+/* =====================================================
+   12. SUCCESS AND ERROR ALERTS
+   ===================================================== */
+
+.aci-alert {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding: 15px 18px;
+    border: 1px solid;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    animation: aci-fade-in 0.25s ease;
+}
+
+.aci-alert-success {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.aci-alert-error {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.aci-alert > button {
+    flex-shrink: 0;
+    padding: 0 4px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 22px;
+    line-height: 1;
+}
+
+
+/* =====================================================
+   13. EMPTY AND ERROR STATES
+   ===================================================== */
+
+.aci-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 310px;
+    padding: 45px 25px;
+    text-align: center;
+}
+
+.aci-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 22px;
+    border: 1px solid #e0e7ff;
+    border-radius: 18px;
+    background: #eef2ff;
+    color: var(--aci-primary);
+    font-size: 28px;
+}
+
+.aci-empty h3 {
+    margin: 0 0 10px;
+    color: var(--aci-text);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+.aci-empty p {
+    max-width: 380px;
+    margin: 0 0 22px;
+    color: var(--aci-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* =====================================================
+   14. SKELETON LOADING
+   ===================================================== */
+
+.aci-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-height: 330px;
+    padding: 22px;
+    border: 1px solid var(--aci-border);
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.aci-skeleton > div {
+    height: 15px;
+    border-radius: 6px;
+    background: linear-gradient(
+        90deg,
+        #edf1f6 25%,
+        #f8fafc 50%,
+        #edf1f6 75%
+    );
+    background-size: 200% 100%;
+    animation: aci-shimmer 1.5s infinite linear;
+}
+
+.aci-skeleton > div:nth-child(1) {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+}
+
+.aci-skeleton > div:nth-child(2) {
+    width: 60%;
+    height: 22px;
+}
+
+.aci-skeleton > div:nth-child(3) {
+    width: 90%;
+}
+
+.aci-skeleton > div:nth-child(4) {
+    width: 100%;
+    height: 120px;
+    border-radius: 10px;
+}
+
+
+/* =====================================================
+   15. SHARED MODAL STRUCTURE
+   ===================================================== */
+
+.aci-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(5px);
+    animation: aci-fade-in 0.2s ease;
+}
+
+.aci-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 19px;
+    background: #ffffff;
+    box-shadow: 0 25px 80px rgba(15, 23, 42, 0.25);
+    animation: aci-modal-enter 0.25s ease;
+}
+
+.aci-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-shrink: 0;
+    gap: 20px;
+    padding: 26px 28px;
+    border-bottom: 1px solid var(--aci-border);
+}
+
+.aci-modal-header > div {
+    min-width: 0;
+}
+
+.aci-modal-header h2 {
+    margin: 0 0 8px;
+    color: var(--aci-text);
+    font-size: 25px;
+    font-weight: 750;
+    letter-spacing: -0.8px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.aci-modal-header p {
+    margin: 0;
+    color: var(--aci-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.aci-close-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 23px;
+    line-height: 1;
+}
+
+.aci-close-button:hover:not(:disabled) {
+    border-color: #c7d2fe;
+    background: #eef2ff;
+    color: var(--aci-primary);
+}
+
+.aci-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 25px 28px;
+}
+
+.aci-modal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 19px 28px;
+    border-top: 1px solid var(--aci-border);
+    background: #fafbfc;
+}
+
+.aci-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+
+/* =====================================================
+   16. CREATE AND EDIT FORM
+   ===================================================== */
+
+.aci-form-modal {
+    max-width: 720px;
+}
+
+.aci-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.aci-form-section {
+    margin-bottom: 27px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.aci-form-section h3 {
+    margin: 0 0 7px;
+    color: var(--aci-text);
+    font-size: 15px;
+    font-weight: 750;
+    letter-spacing: -0.2px;
+}
+
+.aci-form-section > p {
+    margin: 0 0 20px;
+    color: var(--aci-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.aci-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.aci-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.aci-full-width {
+    grid-column: 1 / -1;
+}
+
+.aci-field > span {
+    color: #334155;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.aci-field > span > b {
+    color: #dc2626;
+}
+
+.aci-field input,
+.aci-field select,
+.aci-field textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 12px 14px;
+    border: 1px solid #dce3ed;
+    border-radius: 9px;
+    outline: none;
+    background: #ffffff;
+    color: var(--aci-text);
+    font-size: 13px;
+    line-height: 1.6;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.aci-field input:focus,
+.aci-field select:focus,
+.aci-field textarea:focus {
+    border-color: #818cf8;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.09);
+}
+
+.aci-field input::placeholder,
+.aci-field textarea::placeholder {
+    color: #94a3b8;
+}
+
+.aci-field textarea {
+    min-height: 125px;
+    resize: vertical;
+}
+
+.aci-field select {
+    cursor: pointer;
+}
+
+.aci-field input:disabled,
+.aci-field select:disabled,
+.aci-field textarea:disabled {
+    background: #f1f5f9;
+    cursor: not-allowed;
+}
+
+.aci-field > small {
+    color: var(--aci-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.aci-character-count {
+    align-self: flex-end;
+    font-variant-numeric: tabular-nums;
+}
+
+.aci-required-note {
+    color: var(--aci-muted);
+    font-size: 11px;
+}
+
+.aci-form-notice {
+    padding: 16px 18px;
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    background: #f5f5ff;
+    color: #4338ca;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+
+/* =====================================================
+   17. RESOURCE DETAILS MODAL
+   ===================================================== */
+
+.aci-detail-section {
+    margin-bottom: 25px;
+}
+
+.aci-detail-section h3 {
+    margin: 0 0 12px;
+    color: var(--aci-text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.aci-detail-section p {
+    margin: 0;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.aci-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 20px;
+    margin-bottom: 24px;
+    padding: 22px;
+    border: 1px solid #edf0f5;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.aci-detail-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.aci-detail-grid small {
+    color: var(--aci-muted);
+    font-size: 11px;
+}
+
+.aci-detail-grid strong {
+    color: var(--aci-text);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.aci-detail-grid a {
+    align-self: flex-start;
+    color: var(--aci-primary);
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.aci-detail-grid a:hover {
+    text-decoration: underline;
+}
+
+.aci-detail-notice {
+    padding: 16px 18px;
+    border: 1px solid #a7f3d0;
+    border-radius: 10px;
+    background: #ecfdf5;
+    color: #047857;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+
+/* =====================================================
+   18. DELETE CONFIRMATION
+   ===================================================== */
+
+.aci-confirm-modal {
+    max-width: 470px;
+}
+
+.aci-confirm-content {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 30px 28px;
+}
+
+.aci-confirm-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    margin-bottom: 20px;
+    border: 1px solid #fecaca;
+    border-radius: 15px;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 27px;
+    font-weight: 750;
+}
+
+.aci-confirm-content h2 {
+    margin: 0 0 12px;
+    color: var(--aci-text);
+    font-size: 23px;
+    font-weight: 750;
+    letter-spacing: -0.7px;
+}
+
+.aci-confirm-content > p {
+    margin: 0 0 20px;
+    color: var(--aci-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.aci-delete-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 18px;
+    padding: 18px;
+    border: 1px solid var(--aci-border);
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.aci-delete-summary small {
+    color: var(--aci-muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.aci-delete-summary strong {
+    color: var(--aci-text);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.aci-delete-summary span {
+    color: var(--aci-muted);
+    font-size: 11px;
+}
+
+.aci-delete-warning {
+    padding: 15px 16px;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.aci-confirm-content .aci-alert {
+    margin-top: 15px;
+    margin-bottom: 0;
+}
+
+.aci-confirm-footer {
+    justify-content: flex-end;
+}
+
+
+/* =====================================================
+   19. ANIMATIONS
+   ===================================================== */
+
+@keyframes aci-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes aci-modal-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes aci-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+
+/* =====================================================
+   20. RESPONSIVE DESIGN
+   ===================================================== */
+
+
+/* Medium-sized desktop screens and laptops */
+
+@media (max-width: 1200px) {
+
+    .aci-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .aci-category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .aci-stat-card {
+        min-height: 175px;
+    }
+
+    .aci-header {
+        flex-wrap: wrap;
+    }
+
+}
+
+
+/* Smaller laptops and tablets */
+
+@media (max-width: 900px) {
+
+    .aci-resource-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .aci-search {
+        flex-basis: 100%;
+    }
+
+}
+
+
+/* Tablets */
+
+@media (max-width: 768px) {
+
+    .aci-header {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .aci-statistics {
+        gap: 12px;
+    }
+
+    .aci-stat-card {
+        min-height: 165px;
+        padding: 17px;
+    }
+
+    .aci-stat-card > strong {
+        font-size: 28px;
+    }
+
+    .aci-category-panel {
+        padding: 18px;
+    }
+
+    .aci-category-grid {
+        gap: 10px;
+    }
+
+    .aci-panel-header {
+        padding: 20px;
+    }
+
+    .aci-toolbar {
+        padding: 0 20px 20px;
+    }
+
+    .aci-toolbar select {
+        flex: 1 1 160px;
+    }
+
+    .aci-resource-grid {
+        padding: 16px;
+        gap: 16px;
+    }
+
+}
+
+
+/* Mobile screens */
+
+@media (max-width: 480px) {
+
+    .aci-page {
+        padding-top: 0;
+    }
+
+    .aci-header h1 {
+        font-size: 27px;
+    }
+
+    .aci-header-actions {
+        width: 100%;
+    }
+
+    .aci-header-actions > button {
+        flex: 1 1 auto;
+    }
+
+    .aci-statistics {
+        grid-template-columns: 1fr;
+    }
+
+    .aci-stat-card {
+        min-height: 150px;
+    }
+
+    .aci-category-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .aci-panel-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .aci-toolbar select {
+        width: 100%;
+        flex-basis: 100%;
+    }
+
+    .aci-resource-card {
+        padding: 18px 18px 0;
+    }
+
+    .aci-resource-footer {
+        margin: 0 -18px;
+        padding: 15px 18px;
+    }
+
+    .aci-resource-actions {
+        flex: 1 1 auto;
+    }
+
+    .aci-resource-actions > button {
+        flex: 1;
+    }
+
+    .aci-modal-overlay {
+        padding: 12px;
+    }
+
+    .aci-modal {
+        max-height: 94vh;
+        border-radius: 15px;
+    }
+
+    .aci-modal-header,
+    .aci-modal-body,
+    .aci-confirm-content {
+        padding: 20px;
+    }
+
+    .aci-modal-header h2 {
+        font-size: 21px;
+    }
+
+    .aci-form-grid,
+    .aci-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .aci-modal-footer {
+        padding: 15px 20px;
+    }
+
+    .aci-modal-actions {
+        width: 100%;
+    }
+
+    .aci-modal-actions > button {
+        flex: 1 1 auto;
+    }
+
+    .aci-modal-footer > button {
+        flex: 1 1 auto;
+    }
+
+}
+
+
+/* =====================================================
+   21. ACCESSIBILITY
+   ===================================================== */
+
+/* Respect the user's operating system preference
+   for reduced motion. */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .aci-page,
+    .aci-page *,
+    .aci-page *::before,
+    .aci-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}

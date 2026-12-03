@@ -1,21 +1,19 @@
 
 package ma.um6p.compusconnect;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 
-/*
- * Service responsible for sending and retrieving messages.
- *
- * It ensures that students can only interact with
- * conversations in which they participate.
- */
 @Service
 public class MessageService {
+
     private final MessageRepository messageRepository;
     private final ConversationRepository conversationRepository;
     private final StudentRepository studentRepository;
-    // Constructor injection for the required repositories.
+
+    // Constructor injection.
     public MessageService(
             MessageRepository messageRepository,
             ConversationRepository conversationRepository,
@@ -26,72 +24,114 @@ public class MessageService {
         this.studentRepository = studentRepository;
     }
 
-    /*
-     * Sends a message inside an existing conversation.
-     */
+    // Send a message inside an existing conversation.
     @Transactional
     public Message sendMessage(
             Long conversationId,
             Long senderId,
             String content) {
-        // Reject empty or blank messages.
+
+        // Reject empty messages.
         if (content == null || content.isBlank()) {
             throw new IllegalArgumentException(
                     "Message content cannot be empty."
             );
         }
-        // Retrieve the conversation.
-        Conversation conversation = conversationRepository
-                .findById(conversationId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Conversation not found."
-                ));
-        // Verify that the sender exists.
-        Student sender = studentRepository.findById(senderId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Sender not found."
-                ));
-        // Check whether the sender belongs to this conversation.
-        Long participant1Id =
-                conversation.getParticipant1().getUserId();
 
-        Long participant2Id =
-                conversation.getParticipant2().getUserId();
-
-        boolean isParticipant =
-                senderId.equals(participant1Id)
-                        || senderId.equals(participant2Id);
-        if (!isParticipant) {
-            throw new UnauthorizedActionException(
-                    "You are not allowed to send messages in this conversation."
+        // Enforce the maximum message length.
+        if (content.trim().length() > 500) {
+            throw new IllegalArgumentException(
+                    "Messages cannot exceed 500 characters."
             );
         }
-        // Create the message and associate it with its sender.
+
+        // Retrieve the conversation and verify participation.
+        Conversation conversation =
+                verifyParticipation(conversationId, senderId);
+
+        // Retrieve the sender.
+        Student sender = studentRepository.findById(senderId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Sender not found."
+                        ));
+
+        // Create the message.
         Message message = new Message();
+
         message.setConversation(conversation);
         message.setSender(sender);
         message.setContent(content.trim());
+
+        // New messages are initially unread.
+        message.setRead(false);
+
         return messageRepository.save(message);
     }
 
-    /*
-     * Retrieves all messages from a conversation.
-     */
+    // Retrieve all messages from a conversation.
     @Transactional(readOnly = true)
     public List<Message> getConversationMessages(
             Long conversationId,
             Long studentId) {
-        // Retrieve the conversation.
+
+        // Prevent unauthorized access.
+        verifyParticipation(conversationId, studentId);
+
+        // Return messages in chronological order.
+        return messageRepository
+                .findByConversation_ConversationIdOrderBySentAtAsc(
+                        conversationId
+                );
+    }
+
+    // Mark received messages as read.
+    @Transactional
+    public void markConversationAsRead(
+            Long conversationId,
+            Long studentId) {
+
+        // Only conversation participants can mark messages as read.
+        verifyParticipation(conversationId, studentId);
+
+        messageRepository.markMessagesAsRead(
+                conversationId,
+                studentId
+        );
+    }
+
+    // Count unread messages received by a student.
+    @Transactional(readOnly = true)
+    public long countUnreadMessages(
+            Long conversationId,
+            Long studentId) {
+
+        verifyParticipation(conversationId, studentId);
+
+        return messageRepository.countUnreadMessages(
+                conversationId,
+                studentId
+        );
+    }
+
+    // Shared helper method to verify conversation participation.
+    private Conversation verifyParticipation(
+            Long conversationId,
+            Long studentId) {
+
         Conversation conversation = conversationRepository
                 .findById(conversationId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Conversation not found."
-                ));
-        // Verify that the requesting student participates.
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Conversation not found."
+                        ));
+
         Long participant1Id =
                 conversation.getParticipant1().getUserId();
+
         Long participant2Id =
                 conversation.getParticipant2().getUserId();
+
         boolean isParticipant =
                 studentId.equals(participant1Id)
                         || studentId.equals(participant2Id);
@@ -101,11 +141,7 @@ public class MessageService {
                     "You cannot access this conversation."
             );
         }
-        // Return messages in chronological order.
-        return messageRepository
-                .findByConversation_ConversationIdOrderBySentAtAsc(
-                        conversationId
-                );
+
+        return conversation;
     }
 }
-

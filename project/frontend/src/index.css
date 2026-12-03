@@ -196,3 +196,23 @@ img {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Keyboard accessibility */
+.cc-skip-link {
+    position: fixed;
+    top: -100px;
+    left: 20px;
+    z-index: 9999;
+    padding: 12px 20px;
+    background: var(--cc-forest);
+    color: var(--cc-ivory);
+    border: 2px solid var(--cc-gold);
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.cc-skip-link:focus {
+    top: 12px;
+}
+

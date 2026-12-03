@@ -1,4 +1,4 @@
-
+﻿
 import { useState, useEffect } from "react";
 
 import {
@@ -203,9 +203,12 @@ function App() {
 
         <div className="app">
 
-            <Navbar />
+            <a href="#main-content" className="cc-skip-link">
+    Skip to content
+</a>
+<Navbar />
 
-            <main>
+            <main id="main-content" tabIndex={-1}>
 
                 {/* ======================================
                     PANORAMIC HOMEPAGE
@@ -713,3 +716,4 @@ function App() {
 }
 
 export default App;
+
